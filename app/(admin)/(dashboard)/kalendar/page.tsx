@@ -7,7 +7,7 @@ import {
     addUtcDays,
 } from "@/lib/utils";
 import { resolveDayTimeSlots } from "@/lib/availability";
-import { sortByCzechName } from "@/lib/sort-clients";
+import { sortClientsBySurname } from "@/lib/sort-clients";
 import { dateStrSchema } from "@/lib/validation";
 import { DayNav } from "@/components/admin/day-nav";
 import { DayTimeline } from "@/components/admin/day-timeline";
@@ -203,7 +203,7 @@ export default async function AdminHomePage({
                         />
                         <AddBookingDialog
                             services={services}
-                            clients={sortByCzechName(clients)}
+                            clients={sortClientsBySurname(clients)}
                             defaultDate={date}
                         />
                     </FloatingActions>

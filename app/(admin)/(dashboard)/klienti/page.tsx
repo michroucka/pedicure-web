@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { getCzechToday } from "@/lib/utils";
 import { ClientList } from "@/components/admin/client-list";
-import { sortByCzechName } from "@/lib/sort-clients";
+import { sortClientsBySurname } from "@/lib/sort-clients";
 
 export const metadata: Metadata = {
     title: "Klienti",
@@ -32,10 +32,12 @@ export default async function ClientsPage() {
     return (
         <div className="mx-auto w-full max-w-lg md:max-w-2xl">
             <ClientList
-                clients={sortByCzechName(clients).map(({ _count, ...c }) => ({
-                    ...c,
-                    upcomingBookings: _count.bookings,
-                }))}
+                clients={sortClientsBySurname(clients).map(
+                    ({ _count, ...c }) => ({
+                        ...c,
+                        upcomingBookings: _count.bookings,
+                    })
+                )}
             />
         </div>
     );
