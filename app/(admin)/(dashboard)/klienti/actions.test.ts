@@ -190,4 +190,79 @@ describe("klienti actions", () => {
             expect(result.ok).toBe(false);
         });
     });
+
+    describe("duplicate phone", () => {
+        const data = { email: "", extraTimeMinutes: 0, note: "" };
+
+        it("warns instead of saving a phone another client already has", async () => {
+            await prisma.client.create({ data: { name: "Petr", phone } });
+            const client = await prisma.client.create({
+                data: { name: "Jana" },
+            });
+
+            const result = await updateClientAction(client.id, {
+                ...data,
+                name: "Jana",
+                phone,
+            });
+
+            expect(result).toEqual({ ok: false, duplicatePhoneOf: "Petr" });
+            const after = await prisma.client.findUniqueOrThrow({
+                where: { id: client.id },
+            });
+            expect(after.phone).toBeNull();
+            await prisma.client.delete({ where: { id: client.id } });
+        });
+
+        it("saves the duplicate phone when confirmed", async () => {
+            await prisma.client.create({ data: { name: "Petr", phone } });
+            const client = await prisma.client.create({
+                data: { name: "Jana" },
+            });
+
+            const result = await updateClientAction(
+                client.id,
+                { ...data, name: "Jana", phone },
+                { allowDuplicatePhone: true }
+            );
+
+            expect(result).toEqual({ ok: true });
+            const after = await prisma.client.findUniqueOrThrow({
+                where: { id: client.id },
+            });
+            expect(after.phone).toBe(phone);
+        });
+
+        it("does not warn again when the phone stays the same", async () => {
+            await prisma.client.create({ data: { name: "Petr", phone } });
+            const client = await prisma.client.create({
+                data: { name: "Jana", phone },
+            });
+
+            const result = await updateClientAction(client.id, {
+                ...data,
+                name: "Jana Nová",
+                phone,
+            });
+
+            expect(result).toEqual({ ok: true });
+        });
+
+        it("ignores a hidden client with the same phone", async () => {
+            await prisma.client.create({
+                data: { name: "Petr", phone, active: false },
+            });
+            const client = await prisma.client.create({
+                data: { name: "Jana" },
+            });
+
+            const result = await updateClientAction(client.id, {
+                ...data,
+                name: "Jana",
+                phone,
+            });
+
+            expect(result).toEqual({ ok: true });
+        });
+    });
 });

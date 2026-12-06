@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner";
-import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
     AlertCircle,
     Check,
@@ -62,6 +62,10 @@ export function ClientEditDialog({
     const [extraTime, setExtraTime] = useState<ExtraTime>(NO_EXTRA_TIME);
     const [note, setNote] = useState("");
     const [error, setError] = useState<string>();
+    const [duplicatePhone, setDuplicatePhone] = useState<{
+        phone: string;
+        clientName: string;
+    }>();
     const [lastLoadedId, setLastLoadedId] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
@@ -76,23 +80,40 @@ export function ClientEditDialog({
         setExtraTime(extraTimeFromMinutes(client.extraTimeMinutes));
         setNote(client.note ?? "");
         setError(undefined);
+        setDuplicatePhone(undefined);
         setConfirmDelete(false);
     }
     if (!client && lastLoadedId !== null) {
         setLastLoadedId(null);
     }
 
+    // The warning belongs to the number it was given for - editing the
+    // phone hides it, and saving again with it shown means "save anyway".
+    const duplicatePhoneOf =
+        duplicatePhone?.phone === phone ? duplicatePhone.clientName : undefined;
+
     function submit() {
         if (!client) return;
         setError(undefined);
         startTransition(async () => {
-            const result = await updateClientAction(client.id, {
-                name: name.trim(),
-                phone: phone.trim(),
-                email: email.trim(),
-                extraTimeMinutes: extraTimeToMinutes(extraTime),
-                note: note.trim(),
-            });
+            const result = await updateClientAction(
+                client.id,
+                {
+                    name: name.trim(),
+                    phone: phone.trim(),
+                    email: email.trim(),
+                    extraTimeMinutes: extraTimeToMinutes(extraTime),
+                    note: note.trim(),
+                },
+                { allowDuplicatePhone: duplicatePhoneOf !== undefined }
+            );
+            if ("duplicatePhoneOf" in result) {
+                setDuplicatePhone({
+                    phone,
+                    clientName: result.duplicatePhoneOf,
+                });
+                return;
+            }
             if (!result.ok) {
                 setError(result.error);
                 return;
@@ -181,6 +202,20 @@ export function ClientEditDialog({
                         <NoteHealthHint />
                     </div>
 
+                    {duplicatePhoneOf && (
+                        <Alert>
+                            <AlertCircle />
+                            <AlertTitle>
+                                Toto číslo už má klient {duplicatePhoneOf}.
+                            </AlertTitle>
+                            <AlertDescription>
+                                Rezervace s tímto číslem se vždy přiřadí jen
+                                jednomu z nich. Když se objednávají spolu, stačí
+                                skupinová rezervace.
+                            </AlertDescription>
+                        </Alert>
+                    )}
+
                     {error && (
                         <Alert variant="destructive">
                             <AlertCircle />
@@ -209,7 +244,11 @@ export function ClientEditDialog({
                         ) : (
                             <Check className="size-4" />
                         )}
-                        {isPending ? "Ukládám…" : "Uložit"}
+                        {isPending
+                            ? "Ukládám…"
+                            : duplicatePhoneOf
+                              ? "Uložit i tak"
+                              : "Uložit"}
                     </Button>
                 </DialogFooter>
             </DialogContent>

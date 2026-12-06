@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
 import { normalizeExtraMinutes } from "@/lib/extra-time";
 import { idSchema } from "@/lib/validation";
+import { normalizePhoneForMatch } from "@/lib/utils";
 import { updateClientInputSchema } from "./schema";
 
 const NOT_FOUND_ERROR = "Klient nebyl nalezen.";
@@ -17,8 +18,13 @@ export async function updateClientAction(
         email: string;
         extraTimeMinutes: number;
         note: string;
-    }
-): Promise<{ ok: true } | { ok: false; error: string }> {
+    },
+    { allowDuplicatePhone = false }: { allowDuplicatePhone?: boolean } = {}
+): Promise<
+    | { ok: true }
+    | { ok: false; error: string }
+    | { ok: false; duplicatePhoneOf: string }
+> {
     await requireAdmin();
     if (!idSchema.safeParse(id).success)
         return { ok: false, error: NOT_FOUND_ERROR };
@@ -28,6 +34,14 @@ export async function updateClientAction(
             ok: false,
             error: parsed.error.issues[0]?.message ?? "Neplatné údaje.",
         };
+    }
+
+    if (parsed.data.phone && !allowDuplicatePhone) {
+        const duplicatePhoneOf = await findOtherClientWithNewPhone(
+            id,
+            parsed.data.phone
+        );
+        if (duplicatePhoneOf) return { ok: false, duplicatePhoneOf };
     }
 
     // updateMany instead of update: an unknown id is a count of 0, not a
@@ -48,6 +62,33 @@ export async function updateClientAction(
 
     revalidatePath("/klienti");
     return { ok: true };
+}
+
+// Phone is a client's identity for booking matching (lib/find-client.ts) -
+// two clients sharing one means bookings with that number always land on
+// just one of them, so the admin is warned (and may save anyway, e.g. a
+// couple where one of them arranges everything). Only when the phone
+// actually changes, so an existing duplicate doesn't nag on every save, and
+// only against visible clients - a hidden one loses to an active one in
+// matching anyway.
+async function findOtherClientWithNewPhone(
+    id: string,
+    phone: string
+): Promise<string | undefined> {
+    const phoneNormalized = normalizePhoneForMatch(phone);
+    const current = await prisma.client.findUnique({
+        where: { id },
+        select: { phoneNormalized: true },
+    });
+    if (!current || current.phoneNormalized === phoneNormalized) {
+        return undefined;
+    }
+    const other = await prisma.client.findFirst({
+        where: { phoneNormalized, active: true, id: { not: id } },
+        select: { name: true },
+        orderBy: { createdAt: "asc" },
+    });
+    return other?.name;
 }
 
 // "Smazat" in the UI. A client without any booking is really deleted; one
