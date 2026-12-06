@@ -26,7 +26,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import {
     AlertCircle,
+    CalendarDays,
     Check,
+    ChevronRight,
     Mail,
     Phone,
     StickyNote,
@@ -34,6 +36,12 @@ import {
     UserRound,
 } from "lucide-react";
 import { PhoneInput } from "@/components/phone-input";
+import Link from "next/link";
+import { format } from "date-fns";
+import { cs } from "date-fns/locale";
+import { formatTime } from "@/lib/utils";
+import { adminCalendarUrl } from "@/lib/booking-push-format";
+import type { UpcomingVisit } from "@/lib/client-visits";
 import {
     deleteClientAction,
     updateClientAction,
@@ -115,6 +123,7 @@ export function ClientEditDialog({
     }
 
     if (!client) return null;
+    const upcomingCount = client.upcomingVisits.length;
 
     return (
         <Dialog
@@ -131,9 +140,13 @@ export function ClientEditDialog({
                 <DialogHeader>
                     <DialogTitle>Upravit klienta</DialogTitle>
                     <DialogDescription>
-                        {upcomingSummary(client.upcomingBookings)}
+                        {upcomingSummary(client.upcomingVisits.length)}
                     </DialogDescription>
                 </DialogHeader>
+
+                {client.upcomingVisits.length > 0 && (
+                    <UpcomingVisitList visits={client.upcomingVisits} />
+                )}
 
                 <div className="flex flex-col gap-3">
                     <div className="flex flex-col gap-1">
@@ -231,8 +244,8 @@ export function ClientEditDialog({
                         <AlertDialogDescription>
                             {client.name} zmizí ze seznamu klientů a z nabídky
                             jmen při přidávání rezervace.
-                            {client.upcomingBookings > 0 &&
-                                ` Má ${upcomingLabel(client.upcomingBookings)} – ${client.upcomingBookings === 1 ? "ta zůstane" : "ty zůstanou"} v kalendáři.`}
+                            {upcomingCount > 0 &&
+                                ` Má ${upcomingLabel(upcomingCount)} – ${upcomingCount === 1 ? "ta zůstane" : "ty zůstanou"} v kalendáři.`}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -253,6 +266,34 @@ export function ClientEditDialog({
                 </AlertDialogContent>
             </AlertDialog>
         </Dialog>
+    );
+}
+
+// A group booking is one row - the calendar opens on that visit's week.
+function UpcomingVisitList({ visits }: { visits: UpcomingVisit[] }) {
+    return (
+        <div className="divide-y overflow-hidden rounded-2xl border">
+            {visits.map((visit) => (
+                <Link
+                    key={`${visit.date.toISOString()}-${visit.startTime}`}
+                    href={adminCalendarUrl(visit.date)}
+                    className="flex min-h-11 items-center gap-3 px-4 py-1.5 transition hover:bg-muted/50"
+                >
+                    <CalendarDays className="size-4 shrink-0 text-muted-foreground" />
+                    <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="font-medium">
+                            {format(visit.date, "EEEEEE d. M.", { locale: cs })}{" "}
+                            {formatTime(visit.startTime)}
+                        </span>
+                        <span className="truncate text-xs text-muted-foreground">
+                            {visit.people > 1 && `${visit.people} osoby · `}
+                            {visit.serviceNames.join(", ")}
+                        </span>
+                    </span>
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                </Link>
+            ))}
+        </div>
     );
 }
 
