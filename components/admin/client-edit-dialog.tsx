@@ -47,6 +47,7 @@ import {
     type ExtraTime,
 } from "@/components/admin/extra-time-field";
 import { NoteHealthHint } from "@/components/admin/note-health-hint";
+import { useLockPagePosition } from "@/components/admin/use-lock-page-position";
 
 export function ClientEditDialog({
     client,
@@ -64,6 +65,7 @@ export function ClientEditDialog({
     const [error, setError] = useState<string>();
     const [lastLoadedId, setLastLoadedId] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
+    useLockPagePosition(!!client);
 
     // Reset form fields whenever a different client is opened (React's
     // documented "adjusting state during render" pattern – avoids an
@@ -119,7 +121,13 @@ export function ClientEditDialog({
             open={!!client}
             onOpenChange={onOpenChange}
         >
-            <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
+            {/* On a phone the dialog sits at the top instead of the middle,
+                so its fields stay above the keyboard and iOS has no reason
+                to pan the view (see useLockPagePosition). */}
+            <DialogContent
+                onOpenAutoFocus={(e) => e.preventDefault()}
+                className="top-[calc(env(safe-area-inset-top)+1rem)] max-h-[calc(100svh-env(safe-area-inset-top)-2rem)] translate-y-0 overflow-y-auto sm:top-1/2 sm:max-h-[90svh] sm:-translate-y-1/2"
+            >
                 <DialogHeader>
                     <DialogTitle>Upravit klienta</DialogTitle>
                     <DialogDescription>
