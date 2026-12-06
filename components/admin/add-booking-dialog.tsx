@@ -17,7 +17,7 @@ import { TimePicker } from "@/components/ui/time-picker";
 import { TIME_PICKER_COMMIT_DELAY_MS } from "@/lib/time-picker-commit-delay";
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
-import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Spinner } from "@/components/ui/spinner";
 import {
     Select,
@@ -356,6 +356,14 @@ export function AddBookingDialog({
         });
     }
 
+    // The server matches the client by phone and renames them to the typed
+    // name (findOrCreateClient) - with someone else's number, e.g. a spouse
+    // who arranges everything, that would rename the wrong client.
+    const mainName = people[0].name.trim();
+    const phoneOwner = mainName ? matchClient(mainName, phone) : undefined;
+    const renamedPhoneOwner =
+        phoneOwner && phoneOwner.name !== mainName ? phoneOwner : undefined;
+
     const normalizedMainName = normalizeForSearch(people[0].name.trim());
     const suggestions = normalizedMainName
         ? clients
@@ -490,6 +498,20 @@ export function AddBookingDialog({
                                         updatePhone(e.target.value)
                                     }
                                 />
+                                {renamedPhoneOwner && (
+                                    <Alert>
+                                        <AlertCircle />
+                                        <AlertTitle>
+                                            Toto číslo má klient{" "}
+                                            {renamedPhoneOwner.name}.
+                                        </AlertTitle>
+                                        <AlertDescription>
+                                            Rezervace se uloží k tomuto
+                                            klientovi a jeho jméno se změní na „
+                                            {mainName}“.
+                                        </AlertDescription>
+                                    </Alert>
+                                )}
                                 <span className="flex items-center gap-1 text-sm font-medium">
                                     <Tag className="size-4" />
                                     Služba{" "}
