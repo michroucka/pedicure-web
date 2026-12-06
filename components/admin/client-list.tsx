@@ -24,8 +24,10 @@ export function ClientList({ clients }: { clients: ClientListItem[] }) {
 
     return (
         <div className="flex flex-col gap-3 px-4 pb-4">
-            {/* Stays reachable while scrolling a long list. */}
-            <div className="sticky top-2 z-10 -mx-4 bg-background px-4 pb-1">
+            {/* Stays reachable while scrolling a long list. pt-1 keeps the
+                focus ring clear of the layout's sticky top strip, which
+                would otherwise cover its upper edge. */}
+            <div className="sticky top-2 z-10 -mx-4 bg-background px-4 pt-1 pb-1">
                 <div className="relative">
                     <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
