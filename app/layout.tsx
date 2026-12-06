@@ -44,10 +44,13 @@ export const viewport: Viewport = {
     themeColor: "#FDFDFD",
 };
 
-const fontSans = Montserrat({ subsets: ["latin"], variable: "--font-sans" });
+const fontSans = Montserrat({
+    subsets: ["latin", "latin-ext"],
+    variable: "--font-sans",
+});
 
 const fontSerif = Fraunces({
-    subsets: ["latin"],
+    subsets: ["latin", "latin-ext"],
     style: ["normal", "italic"],
     variable: "--font-serif",
 });

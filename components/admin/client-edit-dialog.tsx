@@ -33,7 +33,7 @@ import {
     Trash2,
     UserRound,
 } from "lucide-react";
-import { formatPhoneNumber } from "@/lib/utils";
+import { PhoneInput } from "@/components/phone-input";
 import {
     deleteClientAction,
     updateClientAction,
@@ -144,11 +144,10 @@ export function ClientEditDialog({
                             <Phone className="size-4" />
                             Telefon
                         </span>
-                        <Input
+                        <PhoneInput
+                            autoComplete="off"
                             value={phone}
-                            onChange={(e) =>
-                                setPhone(formatPhoneNumber(e.target.value))
-                            }
+                            onChange={(e) => setPhone(e.target.value)}
                         />
                     </div>
 

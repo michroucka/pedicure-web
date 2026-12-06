@@ -7,6 +7,7 @@ import {
     addUtcDays,
 } from "@/lib/utils";
 import { resolveDayTimeSlots } from "@/lib/availability";
+import { sortByCzechName } from "@/lib/sort-clients";
 import { dateStrSchema } from "@/lib/validation";
 import { DayNav } from "@/components/admin/day-nav";
 import { DayTimeline } from "@/components/admin/day-timeline";
@@ -82,7 +83,6 @@ export default async function AdminHomePage({
                     // matches them too (see AddBookingDialog)
                     active: true,
                 },
-                orderBy: { name: "asc" },
             }),
             prisma.booking.findMany({
                 where: { date: { in: weekDays }, status: "CONFIRMED" },
@@ -203,7 +203,7 @@ export default async function AdminHomePage({
                         />
                         <AddBookingDialog
                             services={services}
-                            clients={clients}
+                            clients={sortByCzechName(clients)}
                             defaultDate={date}
                         />
                     </FloatingActions>

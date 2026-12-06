@@ -23,6 +23,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/phone-input";
 import { TimePicker } from "@/components/ui/time-picker";
 import { TIME_PICKER_COMMIT_DELAY_MS } from "@/lib/time-picker-commit-delay";
 import { Textarea } from "@/components/ui/textarea";
@@ -58,13 +59,7 @@ import {
     ArrowRight,
     type LucideIcon,
 } from "lucide-react";
-import {
-    cn,
-    formatPhoneNumber,
-    formatTime,
-    localDateToUtcMidnight,
-    toTelHref,
-} from "@/lib/utils";
+import { cn, formatTime, localDateToUtcMidnight, toTelHref } from "@/lib/utils";
 import {
     cancelBookingAction,
     getMoveSlotsAction,
@@ -473,15 +468,12 @@ export function BookingDetailDialog({
                                         <Phone className="size-4" />
                                         Telefonní číslo
                                     </span>
-                                    <Input
+                                    <PhoneInput
+                                        autoComplete="off"
                                         placeholder="+420 123 456 789"
                                         value={editPhone}
                                         onChange={(e) =>
-                                            setEditPhone(
-                                                formatPhoneNumber(
-                                                    e.target.value
-                                                )
-                                            )
+                                            setEditPhone(e.target.value)
                                         }
                                     />
                                     <span className="flex items-center gap-1 text-sm font-medium">

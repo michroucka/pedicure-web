@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/phone-input";
 import { TimePicker } from "@/components/ui/time-picker";
 import { TIME_PICKER_COMMIT_DELAY_MS } from "@/lib/time-picker-commit-delay";
 import { Textarea } from "@/components/ui/textarea";
@@ -481,7 +482,8 @@ export function AddBookingDialog({
                                     <Phone className="size-4" />
                                     Telefonní číslo
                                 </span>
-                                <Input
+                                <PhoneInput
+                                    autoComplete="off"
                                     placeholder="+420 123 456 789"
                                     value={phone}
                                     onChange={(e) =>
