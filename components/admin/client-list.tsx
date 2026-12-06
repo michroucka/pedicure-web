@@ -25,8 +25,10 @@ export function ClientList({ clients }: { clients: ClientListItem[] }) {
 
     return (
         <div className="flex flex-col gap-3 px-4 pb-4">
-            {/* Stays reachable while scrolling a long list. */}
-            <div className="sticky top-2 z-10 -mx-4 bg-background px-4 pb-1">
+            {/* Stays reachable while scrolling a long list. pt-1 keeps the
+                focus ring clear of the layout's sticky top strip, which
+                would otherwise cover its upper edge. */}
+            <div className="sticky top-2 z-10 -mx-4 bg-background px-4 pt-1 pb-1">
                 <div className="relative">
                     <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
@@ -55,15 +57,22 @@ export function ClientList({ clients }: { clients: ClientListItem[] }) {
                                 <span className="truncate font-medium">
                                     {client.name}
                                 </span>
+                                {/* On a phone only the icon, so the name fits;
+                                    the minutes are in the client's detail. */}
                                 {client.extraTimeMinutes > 0 && (
-                                    <span className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                                        <Clock className="size-3" />+
-                                        {client.extraTimeMinutes} min
+                                    <span
+                                        title={`+${client.extraTimeMinutes} min`}
+                                        className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-xs text-muted-foreground sm:px-2"
+                                    >
+                                        <Clock className="size-3" />
+                                        <span className="hidden sm:inline">
+                                            +{client.extraTimeMinutes} min
+                                        </span>
                                     </span>
                                 )}
                             </span>
                             {client.phone && (
-                                <span className="flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground">
+                                <span className="hidden shrink-0 items-center gap-1.5 text-sm text-muted-foreground sm:flex">
                                     <Phone className="size-3.5" />
                                     {client.phone}
                                 </span>
