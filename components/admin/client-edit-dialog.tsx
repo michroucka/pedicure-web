@@ -272,7 +272,7 @@ export function ClientEditDialog({
 // A group booking is one row - the calendar opens on that visit's week.
 function UpcomingVisitList({ visits }: { visits: UpcomingVisit[] }) {
     return (
-        <div className="divide-y overflow-hidden rounded-2xl border">
+        <div className="divide-y overflow-hidden rounded-[0.75rem] border">
             {visits.map((visit) => (
                 <Link
                     key={`${visit.date.toISOString()}-${visit.startTime}`}
