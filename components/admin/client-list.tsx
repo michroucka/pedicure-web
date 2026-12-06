@@ -6,8 +6,9 @@ import { ClientEditDialog } from "@/components/admin/client-edit-dialog";
 import { ChevronRight, Clock, Phone, Search } from "lucide-react";
 import { normalizeForSearch } from "@/lib/utils";
 import type { Client } from "@/lib/generated/prisma/client";
+import type { UpcomingVisit } from "@/lib/client-visits";
 
-export type ClientListItem = Client & { upcomingBookings: number };
+export type ClientListItem = Client & { upcomingVisits: UpcomingVisit[] };
 
 export function ClientList({ clients }: { clients: ClientListItem[] }) {
     const [query, setQuery] = useState("");
