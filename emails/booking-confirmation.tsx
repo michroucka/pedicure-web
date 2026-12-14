@@ -13,8 +13,28 @@ import {
     Text,
 } from "@react-email/components";
 import { BUSINESS_INFO } from "../lib/business-info";
-
-const BRAND = `${BUSINESS_INFO.name} – ${BUSINESS_INFO.tagline}`;
+import {
+    BASE_URL,
+    BRAND,
+    LOGO_URL,
+    body,
+    container,
+    logo,
+    heading,
+    text,
+    mutedText,
+    card,
+    cardLine,
+    cardWhen,
+    cardHr,
+    cardMuted,
+    cardLink,
+    mutedLink,
+    button,
+    hr,
+    footer,
+    footerSecondary,
+} from "./email-styles";
 
 type Person = { name: string; serviceName: string };
 
@@ -41,16 +61,6 @@ const COPY: Record<
         body: "Vaše rezervace byla přesunuta na nový termín:",
     },
 };
-
-const BASE_URL = BUSINESS_INFO.siteUrl;
-
-// Email clients fetch images over the internet when the message is opened,
-// so this has to be an absolute URL – and a raster format, since SVG
-// support in email clients (Outlook especially) is unreliable. Rasterized
-// from public/logo-banner-light.svg into public/logo-email-banner.png (3x)
-// for this reason. The older round logo-email.png stays in public/ - emails
-// already sitting in inboxes still load it.
-const LOGO_URL = `${BASE_URL}/logo-email-banner.png`;
 
 const ADDRESS = `${BUSINESS_INFO.address.street}, ${BUSINESS_INFO.address.city}`;
 
@@ -169,123 +179,6 @@ export function BookingConfirmationEmail({
         </Html>
     );
 }
-
-const body: React.CSSProperties = {
-    backgroundColor: "#38252a",
-    fontFamily: "Helvetica, Arial, sans-serif",
-    padding: "32px 16px",
-};
-
-const container: React.CSSProperties = {
-    backgroundColor: "#483439",
-    borderRadius: "12px",
-    margin: "0 auto",
-    maxWidth: "480px",
-    padding: "32px",
-};
-
-const logo: React.CSSProperties = {
-    display: "block",
-    margin: "0 auto 24px",
-};
-
-const heading: React.CSSProperties = {
-    color: "#f4e9de",
-    fontSize: "22px",
-    margin: "0 0 16px",
-};
-
-const text: React.CSSProperties = {
-    color: "#f4e9de",
-    fontSize: "15px",
-    lineHeight: "22px",
-    margin: "0 0 12px",
-};
-
-const mutedText: React.CSSProperties = {
-    ...text,
-    color: "#afa294",
-    fontSize: "13px",
-    margin: "16px 0 12px",
-    textAlign: "center",
-    textWrap: "pretty",
-};
-
-const card: React.CSSProperties = {
-    backgroundColor: "#3e2e32",
-    borderRadius: "8px",
-    margin: "16px 0",
-    padding: "16px 20px",
-};
-
-const cardLine: React.CSSProperties = {
-    color: "#f4e9de",
-    fontSize: "14px",
-    lineHeight: "20px",
-    margin: "0",
-};
-
-const cardWhen: React.CSSProperties = {
-    ...cardLine,
-    fontSize: "16px",
-    fontWeight: 700,
-    lineHeight: "22px",
-    margin: "0 0 8px",
-};
-
-const cardHr: React.CSSProperties = {
-    borderColor: "#5c464b",
-    margin: "12px 0",
-};
-
-const cardMuted: React.CSSProperties = {
-    ...cardLine,
-    color: "#afa294",
-};
-
-const cardLink: React.CSSProperties = {
-    ...cardMuted,
-    display: "block",
-    textDecoration: "underline",
-    textDecorationColor: "#7a6469",
-};
-
-const mutedLink: React.CSSProperties = {
-    color: "#f4e9de",
-    whiteSpace: "nowrap",
-};
-
-const button: React.CSSProperties = {
-    backgroundColor: "#e2a156",
-    borderRadius: "8px",
-    color: "#211015",
-    display: "block",
-    fontSize: "15px",
-    fontWeight: 600,
-    padding: "12px 20px",
-    textAlign: "center",
-    textDecoration: "none",
-};
-
-const hr: React.CSSProperties = {
-    borderColor: "#5c464b",
-    margin: "24px 0 16px",
-};
-
-const footer: React.CSSProperties = {
-    color: "#afa294",
-    display: "block",
-    fontSize: "12px",
-    margin: "0",
-    textAlign: "center",
-};
-
-const footerSecondary: React.CSSProperties = {
-    ...footer,
-    fontSize: "11px",
-    marginTop: "8px",
-    textDecoration: "underline",
-};
 
 // Default export + PreviewProps is the `react-email dev` convention (see
 // package.json's `email:dev` script) – lets you preview this template live
