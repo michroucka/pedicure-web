@@ -25,6 +25,9 @@ export default async function AdminDashboardLayout({
     if (!session?.user) {
         redirect("/login");
     }
+    if (session.user.role === "PAYMENTS") {
+        redirect("/platby");
+    }
 
     return (
         // iPadOS 26 blurs the top ~40pt of an installed web app ("scroll

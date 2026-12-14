@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // test chose as req.auth and calls the handler, like the real wrapper does
 // (minus the cookie handling).
 const authState = vi.hoisted(() => ({
-    session: null as { user: { name: string } } | null,
+    session: null as { user: { name: string; role?: string } } | null,
 }));
 
 vi.mock("@/auth", () => ({
@@ -21,6 +21,14 @@ const bookingFlag = vi.hoisted(() => ({ enabled: true }));
 vi.mock("@/lib/booking-enabled", () => ({
     get BOOKING_ENABLED() {
         return bookingFlag.enabled;
+    },
+}));
+
+const voucherFlag = vi.hoisted(() => ({ enabled: true }));
+
+vi.mock("@/lib/vouchers-enabled", () => ({
+    get VOUCHERS_ENABLED() {
+        return voucherFlag.enabled;
     },
 }));
 
@@ -54,6 +62,7 @@ describe("proxy", () => {
     beforeEach(() => {
         authState.session = null;
         bookingFlag.enabled = true;
+        voucherFlag.enabled = true;
     });
 
     afterEach(() => {
@@ -69,6 +78,8 @@ describe("proxy", () => {
             "/login",
             "/nastaveni",
             "/klienti/abc",
+            "/poukazy",
+            "/platby",
         ])("sends admin path %s to the admin subdomain", async (path) => {
             expectRedirect(
                 await visit(`https://www.pedikurakralovice.cz${path}`),
@@ -98,14 +109,18 @@ describe("proxy", () => {
             );
         });
 
-        it.each(["/", "/cenik", "/kontakt", "/rezervace"])(
-            "passes %s through",
-            async (path) => {
-                expectPassThrough(
-                    await visit(`https://www.pedikurakralovice.cz${path}`)
-                );
-            }
-        );
+        it.each([
+            "/",
+            "/cenik",
+            "/kontakt",
+            "/rezervace",
+            "/darkovy-poukaz",
+            "/poukaz/NVC-CAV6-4KQ6",
+        ])("passes %s through", async (path) => {
+            expectPassThrough(
+                await visit(`https://www.pedikurakralovice.cz${path}`)
+            );
+        });
     });
 
     describe("admin subdomain", () => {
@@ -155,6 +170,44 @@ describe("proxy", () => {
             );
         });
 
+        it.each(["/poukazy", "/platby"])(
+            "sends an unauthenticated visitor on %s to /login",
+            async (path) => {
+                expectRedirect(
+                    await visit(`https://admin.pedikurakralovice.cz${path}`),
+                    "https://admin.pedikurakralovice.cz/login"
+                );
+            }
+        );
+
+        it.each(["/kalendar", "/klienti/abc", "/poukazy", "/nastaveni"])(
+            "keeps a payments-only user on /platby instead of %s",
+            async (path) => {
+                authState.session = {
+                    user: { name: "majitel", role: "PAYMENTS" },
+                };
+                expectRedirect(
+                    await visit(`https://admin.pedikurakralovice.cz${path}`),
+                    "https://admin.pedikurakralovice.cz/platby"
+                );
+            }
+        );
+
+        it("lets a payments-only user onto /platby", async () => {
+            authState.session = { user: { name: "majitel", role: "PAYMENTS" } };
+            expectPassThrough(
+                await visit("https://admin.pedikurakralovice.cz/platby")
+            );
+        });
+
+        it("keeps the pedikérka off the account owner's /platby", async () => {
+            authState.session = { user: { name: "admin", role: "ADMIN" } };
+            expectRedirect(
+                await visit("https://admin.pedikurakralovice.cz/platby"),
+                "https://admin.pedikurakralovice.cz/kalendar"
+            );
+        });
+
         it("leaves /login open without a session", async () => {
             expectPassThrough(
                 await visit("https://admin.pedikurakralovice.cz/login")
@@ -170,6 +223,31 @@ describe("proxy", () => {
             );
             expectPassThrough(await visit("http://localhost:3000/login"));
             expectPassThrough(await visit("http://localhost:3000/"));
+        });
+    });
+
+    describe("voucher kill switch", () => {
+        it("redirects the voucher shop home when vouchers are off", async () => {
+            voucherFlag.enabled = false;
+            expectRedirect(
+                await visit("https://www.pedikurakralovice.cz/darkovy-poukaz"),
+                "https://www.pedikurakralovice.cz/"
+            );
+            expectRedirect(
+                await visit(
+                    "https://www.pedikurakralovice.cz/darkovy-poukaz/objednavka/abc"
+                ),
+                "https://www.pedikurakralovice.cz/"
+            );
+        });
+
+        it("keeps an issued voucher's page reachable when vouchers are off", async () => {
+            voucherFlag.enabled = false;
+            expectPassThrough(
+                await visit(
+                    "https://www.pedikurakralovice.cz/poukaz/NVC-CAV6-4KQ6"
+                )
+            );
         });
     });
 

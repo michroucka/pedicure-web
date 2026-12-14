@@ -3,6 +3,7 @@ import type { NextFetchEvent, NextRequest } from "next/server";
 import { auth } from "@/auth";
 import type { NextAuthRequest } from "next-auth";
 import { BOOKING_ENABLED } from "@/lib/booking-enabled";
+import { VOUCHERS_ENABLED } from "@/lib/vouchers-enabled";
 
 // Domain-based routing: the admin routes (kalendar/dostupnost/klienti/login)
 // have no shared URL prefix, so they only make sense reachable through
@@ -36,8 +37,21 @@ const ADMIN_PATHS = [
     "/klienti",
     "/login",
     "/nastaveni",
+    "/poukazy",
+    "/platby",
 ];
-const PROTECTED_PATHS = ["/kalendar", "/dostupnost", "/klienti", "/nastaveni"];
+const PROTECTED_PATHS = [
+    "/kalendar",
+    "/dostupnost",
+    "/klienti",
+    "/nastaveni",
+    "/poukazy",
+    "/platby",
+];
+// The bank account owner (role PAYMENTS) only confirms voucher payments -
+// /platby is all they may see, and it's theirs alone: the pedikérka can't
+// check the bank account, so she mustn't confirm transfers either.
+const PAYMENTS_PATH = "/platby";
 
 function matchesPath(pathname: string, paths: string[]) {
     return paths.some(
@@ -46,8 +60,18 @@ function matchesPath(pathname: string, paths: string[]) {
 }
 
 const checkSession = auth((req: NextAuthRequest, _event: NextFetchEvent) => {
-    if (!req.auth?.user) {
+    const user = req.auth?.user;
+    if (!user) {
         return NextResponse.redirect(new URL("/login", req.url));
+    }
+
+    const onPaymentsPage = matchesPath(req.nextUrl.pathname, [PAYMENTS_PATH]);
+    const isPaymentsUser = user.role === "PAYMENTS";
+    if (isPaymentsUser && !onPaymentsPage) {
+        return NextResponse.redirect(new URL(PAYMENTS_PATH, req.url));
+    }
+    if (!isPaymentsUser && onPaymentsPage) {
+        return NextResponse.redirect(new URL("/kalendar", req.url));
     }
     return NextResponse.next();
 });
@@ -67,6 +91,10 @@ export default async function proxy(
     }
 
     if (!BOOKING_ENABLED && matchesPath(pathname, ["/rezervace"])) {
+        return NextResponse.redirect(new URL("/", request.url));
+    }
+
+    if (!VOUCHERS_ENABLED && matchesPath(pathname, ["/darkovy-poukaz"])) {
         return NextResponse.redirect(new URL("/", request.url));
     }
 
