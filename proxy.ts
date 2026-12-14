@@ -102,6 +102,14 @@ export default async function proxy(
         return NextResponse.redirect(new URL("/", request.url));
     }
 
+    // A customer looking for a gift voucher types /poukazy - send them to
+    // the shop, not to the admin login (that would give the subdomain away).
+    if (isMainHost && matchesPath(pathname, ["/poukazy"])) {
+        return NextResponse.redirect(
+            new URL(VOUCHERS_ENABLED ? "/darkovy-poukaz" : "/", request.url)
+        );
+    }
+
     if (isMainHost && matchesPath(pathname, ADMIN_PATHS)) {
         return NextResponse.redirect(
             new URL(
