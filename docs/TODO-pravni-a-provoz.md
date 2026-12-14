@@ -72,12 +72,14 @@ Kód z větve `feat/shared-business-info` je v `main` (PR #9).
 - [x] **14. Admin účty** (hotovo 2026-10-23): silné heslo a 2FA na Vercelu, Neonu, Resendu, SMSManageru a GitHubu (zavázáno ve zpracovatelské smlouvě, čl. III odst. 3).
 
 - [ ] **15. Dárkové poukazy – před zapnutím `VOUCHERS_ENABLED`**
-  - [ ] Projít a schválit `/obchodni-podminky` (právní minimum pro prodej na dálku) a doplněný účel „Prodej dárkových poukazů“ v zásadách ochrany osobních údajů; `EFFECTIVE_DATE` v obou přepsat na datum nasazení.
-  - [ ] Promítnout poukazy do `web-dokumenty` (zásady, záznamy o činnostech zpracování).
-  - [ ] Na Vercelu nastavit `VOUCHER_PAYMENT_NOTIFY_EMAIL` (e-mail majitele účtu, necommitovat).
-  - [ ] Založit účet majitele: `npm run create-admin -- <username> <email> <REPLACE_ME> payments`, předat mu odkaz `https://admin.pedikurakralovice.cz/platby` jako záložku.
-  - [ ] Naimportovat ručně prodaný poukaz: `npm run import-voucher -- NVC-CAV6-4KQ6 550 2027-08-31 <datum zaplacení YYYY-MM-DD> prevod "<jméno kupujícího>" <e-mail kupujícího>`.
-  - [ ] Na iPadu v provozovně vyzkoušet skener (povolit kameru).
+  - [x] Projít a schválit `/obchodni-podminky` (právní minimum pro prodej na dálku) – schváleno 2026-12-14.
+  - [x] Projít a schválit doplněný účel „Prodej dárkových poukazů“ v zásadách ochrany osobních údajů – schváleno 2026-12-14.
+  - [x] `EFFECTIVE_DATE` v obchodních podmínkách i zásadách přepsat na datum nasazení (14. 12. 2026).
+  - [x] Promítnout poukazy do `web-dokumenty` (zásady, záznamy o činnostech zpracování).
+  - [x] Na Vercelu nastavit `VOUCHER_PAYMENT_NOTIFY_EMAIL` (e-mail majitele účtu, necommitovat).
+  - [x] Založit účet majitele: `npm run create-admin -- <username> <email> <REPLACE_ME> payments`, předat mu odkaz `https://admin.pedikurakralovice.cz/platby` jako záložku.
+  - [ ] Až kupující zaplatí, naimportovat ručně prodaný poukaz (na produkci, `DATABASE_URL='<REPLACE_ME>'` před příkazem): `npm run import-voucher -- NVC-CAV6-4KQ6 550 2027-08-31 <datum zaplacení YYYY-MM-DD> prevod "<jméno kupujícího>" <e-mail kupujícího>`.
+  - [x] Na iPadu v provozovně vyzkoušet skener (povolit kameru) – přední kamera čte spolehlivě.
 
 ## Po dokončení
 
