@@ -22,7 +22,7 @@ export default async function AdminLoginPage({
 
     const session = await auth();
     if (session?.user) {
-        redirect("/kalendar");
+        redirect(session.user.role === "PAYMENTS" ? "/platby" : "/kalendar");
     }
 
     return (

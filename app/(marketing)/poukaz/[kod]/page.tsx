@@ -108,7 +108,7 @@ export default async function VoucherPage({
                                     </Button>
                                 </div>
                             )}
-                            {!valid && (
+                            {(state === "expired" || state === "cancelled") && (
                                 <Button
                                     asChild
                                     size="lg"

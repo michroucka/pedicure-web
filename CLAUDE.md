@@ -206,7 +206,12 @@ portfolio/reálný projekt pro rodinu. Doména je koupená.
   ne přímo `client.name`
 
 **AdminUser**
-- id, username, email, passwordHash
+- id, username, email, passwordHash, role (`ADMIN` / `PAYMENTS`)
+- `PAYMENTS` = majitel bankovního účtu: smí jen na `/platby` (potvrzení
+  plateb za poukazy), `proxy.ts` i `requireAdmin` ho jinam nepustí;
+  admin naopak nesmí na `/platby` (`requirePaymentsUser`). Účet se zakládá
+  `npm run create-admin -- <username> <email> <heslo> payments`. Změna
+  role session zneplatní (`revalidateAdminToken`)
 - (samostatná tabulka i pro 1 uživatele – standardní pattern pro Auth.js,
   bezpečné hashované heslo v DB, ne v .env; snadné rozšíření do budoucna)
 
@@ -216,6 +221,18 @@ portfolio/reálný projekt pro rodinu. Doména je koupená.
 - Jeden AdminUser může mít víc řádků (víc zařízení – tablet + mobil
   najednou), `endpoint` je unique (opětovný subscribe ze stejného zařízení
   se upsertne, ne duplikuje)
+
+**GiftVoucher** (elektronický dárkový poukaz)
+- id, orderToken (URL stránky objednávky), variableSymbol (rok*1000 +
+  pořadí, unique), amount, buyerName/Email/Phone (nullable), status
+  (`PENDING` / `PAID` / `CANCELLED`), code (`NVC-XXXX-XXXX`, vzniká až
+  po zaplacení), validUntil (konec měsíce za 12 měsíců), paymentMethod
+  (`TRANSFER` / `IN_PERSON`), paidAt, paidBy, redeemedAt, cancelledAt,
+  cancelReason (`UNPAID` / `REFUNDED`), buyerDataErasedAt, createdAt
+- Uplatněný/propadlý není status – odvozuje `getVoucherState`
+  (`lib/vouchers/rules.ts`). Všechny přechody jsou podmíněné `updateMany`
+  v `lib/vouchers/orders.ts` (dvojí potvrzení/uplatnění nemůže projít)
+- Celý návrh: `docs/superpowers/specs/2026-12-14-darkove-poukazy-design.md`
 
 ## Business logika (rozhodnuto)
 
@@ -295,6 +312,19 @@ portfolio/reálný projekt pro rodinu. Doména je koupená.
     s `guestName: null` – zobrazení i úprava fungují i pro ně, není
     potřeba je migrovat
 - **No-show tracking** – netřeba, needed
+- **Dárkové poukazy** – vypínač `lib/vouchers-enabled.ts`
+  (`VOUCHERS_ENABLED`; skrývá nákup na webu a položku v admin navigaci,
+  `/poukazy` jde přes URL i vypnuté). Nákup `/darkovy-poukaz` -> platba
+  převodem (QR SPAYD, účet z `NEXT_PUBLIC_BANK_*`) -> majitel účtu
+  potvrdí na `/platby` -> poukaz v PDF (`lib/vouchers/pdf.tsx`) e-mailem.
+  Žádná platební brána (banka nemá API). Pedikérka v `/poukazy` uplatňuje
+  (skener QR v appce, dekodér self-hostovaný v `public/zxing`, test hlídá
+  shodu s verzí balíčku), vydává poukazy prodané v provozovně, prodlužuje
+  platnost. QR na poukazu vede na veřejnou `/poukaz/<kód>` (mimo admin
+  subdoménu – ta zůstává nezjistitelná). Denní cron
+  `api/cron/voucher-orders` ruší objednávky nezaplacené 14 dní, měsíční
+  data-retention cron maže neplacené objednávky a údaje kupujících.
+  Upozornění na novou objednávku jde na `VOUCHER_PAYMENT_NOTIFY_EMAIL`
 
 ## Admin UX – DŮLEŽITÉ
 
@@ -336,6 +366,8 @@ portfolio/reálný projekt pro rodinu. Doména je koupená.
 - **Kontakt** – telefon, e-mail, adresa s mapou, odkaz na Google recenzi
   (žádný kontaktní formulář)
 - CTA proklik do booking appky z homepage a ceníku
+- **Dárkový poukaz** (`/darkovy-poukaz`) a **Obchodní podmínky**
+  (`/obchodni-podminky`) – jen při `VOUCHERS_ENABLED`
 
 ## Vědomě neřešeno
 

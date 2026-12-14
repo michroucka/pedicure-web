@@ -13,7 +13,7 @@ import {
 } from "./actions";
 
 export const metadata: Metadata = {
-    title: "Platby poukazů | Nohy v cajku",
+    title: "Platby poukazů",
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;

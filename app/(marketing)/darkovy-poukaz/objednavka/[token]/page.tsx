@@ -68,7 +68,7 @@ export default async function VoucherOrderPage({
 
                             <Card className="mt-8">
                                 <CardContent className="flex flex-col gap-6 sm:flex-row sm:items-center">
-                                    <dl className="grid flex-1 grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+                                    <dl className="grid flex-1 gap-x-4 text-sm sm:grid-cols-[auto_1fr] sm:gap-y-2 [&_dd]:mb-2 sm:[&_dd]:mb-0 [&_dt]:text-xs sm:[&_dt]:text-sm">
                                         <dt className="text-muted-foreground">
                                             Částka
                                         </dt>
@@ -78,7 +78,7 @@ export default async function VoucherOrderPage({
                                         <dt className="text-muted-foreground">
                                             Číslo účtu
                                         </dt>
-                                        <dd className="font-medium tabular-nums">
+                                        <dd className="font-medium whitespace-nowrap tabular-nums">
                                             {getPaymentAccount().display}
                                         </dd>
                                         <dt className="text-muted-foreground">
