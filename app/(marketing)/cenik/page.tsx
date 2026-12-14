@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { Card, CardContent } from "@/components/ui/card";
 import { BOOKING_ENABLED } from "@/lib/booking-enabled";
+import { VOUCHERS_ENABLED } from "@/lib/vouchers-enabled";
 import { CzechText } from "@/components/czech-text";
 import { stagger } from "@/lib/stagger";
 
@@ -82,6 +83,23 @@ export default async function CenikPage() {
                             </Card>
                         ))}
                     </div>
+
+                    {VOUCHERS_ENABLED && (
+                        <p
+                            className="enter mt-10 text-base text-pretty text-muted-foreground"
+                            style={stagger(2 + services.length)}
+                        >
+                            Hledáte dárek?{" "}
+                            <Link
+                                href="/darkovy-poukaz"
+                                className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-4 hover:text-primary"
+                            >
+                                Dárkový poukaz
+                                <ArrowRight className="size-4" />
+                            </Link>{" "}
+                            si můžete objednat online.
+                        </p>
+                    )}
                 </div>
             </section>
         </CzechText>

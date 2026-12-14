@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { BOOKING_ENABLED } from "@/lib/booking-enabled";
+import { VOUCHERS_ENABLED } from "@/lib/vouchers-enabled";
 import { CzechText } from "@/components/czech-text";
 
 export function ClosingSection() {
@@ -23,15 +24,27 @@ export function ClosingSection() {
                         problém, nebo si chcete jednoduše dopřát chvíli pro
                         sebe, budu se na vás těšit.
                     </p>
-                    {BOOKING_ENABLED && (
-                        <Button
-                            asChild
-                            size="lg"
-                            className="mt-6"
-                        >
-                            <Link href="/rezervace">Objednat se</Link>
-                        </Button>
-                    )}
+                    <div className="mt-6 flex flex-wrap justify-center gap-3">
+                        {BOOKING_ENABLED && (
+                            <Button
+                                asChild
+                                size="lg"
+                            >
+                                <Link href="/rezervace">Objednat se</Link>
+                            </Button>
+                        )}
+                        {VOUCHERS_ENABLED && (
+                            <Button
+                                asChild
+                                size="lg"
+                                variant="outline"
+                            >
+                                <Link href="/darkovy-poukaz">
+                                    Darovat poukaz
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 </div>
             </section>
         </CzechText>

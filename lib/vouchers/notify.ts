@@ -11,8 +11,8 @@ import {
     voucherPublicUrl,
 } from "./format";
 import { renderVoucherPdf } from "./pdf";
-import { renderPaymentQrPng } from "./payment-qr";
-import { buildSpayd, getPaymentAccount } from "./spayd";
+import { renderPaymentQrPng, voucherPaymentSpayd } from "./payment-qr";
+import { getPaymentAccount } from "./spayd";
 
 // Every e-mail here goes out after the state change is already in the DB.
 // A failing or unconfigured Resend is logged and swallowed - it must never
@@ -41,17 +41,6 @@ async function send(email: Email, what: string): Promise<void> {
 
 export function orderPageUrl(voucher: Pick<GiftVoucher, "orderToken">) {
     return `${BUSINESS_INFO.siteUrl}/darkovy-poukaz/objednavka/${voucher.orderToken}`;
-}
-
-export function voucherPaymentSpayd(
-    voucher: Pick<GiftVoucher, "amount" | "variableSymbol">
-): string {
-    return buildSpayd({
-        iban: getPaymentAccount().iban,
-        amount: voucher.amount,
-        variableSymbol: voucher.variableSymbol,
-        message: "Darkovy poukaz",
-    });
 }
 
 export async function sendVoucherOrderEmails(
