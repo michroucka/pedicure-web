@@ -78,12 +78,33 @@ describe("proxy", () => {
             "/login",
             "/nastaveni",
             "/klienti/abc",
-            "/poukazy",
             "/platby",
         ])("sends admin path %s to the admin subdomain", async (path) => {
             expectRedirect(
                 await visit(`https://www.pedikurakralovice.cz${path}`),
                 `https://admin.pedikurakralovice.cz${path}`
+            );
+        });
+
+        // "poukazy" is what a customer looking for a gift voucher types -
+        // they want the shop, not the admin login (which would also give
+        // the admin subdomain away).
+        it.each(["/poukazy", "/poukazy/abc"])(
+            "sends %s to the voucher shop",
+            async (path) => {
+                expectRedirect(
+                    await visit(`https://www.pedikurakralovice.cz${path}`),
+                    "https://www.pedikurakralovice.cz/darkovy-poukaz"
+                );
+            }
+        );
+
+        it("sends /poukazy home while the voucher shop is off", async () => {
+            voucherFlag.enabled = false;
+
+            expectRedirect(
+                await visit("https://www.pedikurakralovice.cz/poukazy"),
+                "https://www.pedikurakralovice.cz/"
             );
         });
 

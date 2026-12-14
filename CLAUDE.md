@@ -54,7 +54,8 @@ portfolio/reálný projekt pro rodinu. Doména je koupená.
   URL prefix, takže dávají smysl jen na téhle subdoméně. `proxy.ts` podle
   hlavičky `Host` přesměruje admin cesty pryč z hlavní domény na
   `admin.pedikurakralovice.cz`, a na admin subdoméně přesměruje `/` na
-  `/kalendar`
+  `/kalendar`. Výjimka: `/poukazy` na hlavní doméně vede na
+  `/darkovy-poukaz` – to slovo píšou zákazníci, kteří hledají poukaz
 - **`pedikurakralovice.cz` (apex bez www) 308 přesměrovává na
   `www.pedikurakralovice.cz`** – nastaveno na úrovni Vercel domény, ne
   v `proxy.ts`/aplikačním kódu. `www.` je tedy skutečná kanonická doména –
