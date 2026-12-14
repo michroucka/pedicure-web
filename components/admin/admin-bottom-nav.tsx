@@ -5,15 +5,20 @@ import { usePathname } from "next/navigation";
 import {
     CalendarCheck,
     CalendarClock,
+    Gift,
     Settings,
     UsersRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { VOUCHERS_ENABLED } from "@/lib/vouchers-enabled";
 
 const NAV_ITEMS = [
     { href: "/kalendar", label: "Kalendář", icon: CalendarCheck },
     { href: "/dostupnost", label: "Dostupnost", icon: CalendarClock },
     { href: "/klienti", label: "Klienti", icon: UsersRound },
+    ...(VOUCHERS_ENABLED
+        ? [{ href: "/poukazy", label: "Poukazy", icon: Gift }]
+        : []),
     { href: "/nastaveni", label: "Nastavení", icon: Settings },
 ];
 
