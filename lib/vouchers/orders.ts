@@ -145,6 +145,40 @@ export async function issueVoucherInPerson({
     );
 }
 
+// A voucher sold before this system existed (e-mailed by hand), so the
+// scanner finds it. Its code and validity are printed on it already.
+export async function importIssuedVoucher({
+    code,
+    amount,
+    validUntil,
+    paidOn,
+    method,
+    by,
+}: {
+    code: string;
+    amount: number;
+    validUntil: Date;
+    paidOn: Date;
+    method: VoucherPaymentMethod;
+    by: string;
+}): Promise<GiftVoucher> {
+    if (await findVoucherByCode(code)) {
+        throw new Error(`Poukaz ${code} už v databázi je.`);
+    }
+    return withUniqueRetry(async () =>
+        prisma.giftVoucher.create({
+            data: {
+                amount,
+                orderToken: crypto.randomUUID(),
+                variableSymbol: await nextVariableSymbol(paidOn),
+                ...paymentData({ method, by, paidOn }),
+                code,
+                validUntil,
+            },
+        })
+    );
+}
+
 export async function cancelUnpaidOrder(
     id: string,
     now: Date

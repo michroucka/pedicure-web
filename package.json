@@ -15,6 +15,7 @@
     "pretest": "dotenv -e .env.test -- prisma migrate deploy",
     "test": "dotenv -e .env.test -- vitest",
     "create-admin": "tsx scripts/create-admin.ts",
+    "import-voucher": "tsx scripts/import-voucher.ts",
     "test:coverage": "dotenv -e .env.test -- vitest run --coverage",
     "pretest:coverage": "dotenv -e .env.test -- prisma migrate deploy"
   },

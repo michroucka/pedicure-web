@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
+import { generateVoucherCode } from "./code";
 import {
     cancelExpiredUnpaidOrders,
     cancelUnpaidOrder,
@@ -7,6 +8,7 @@ import {
     createVoucherOrder,
     extendVoucher,
     findVoucherByCode,
+    importIssuedVoucher,
     issueVoucherInPerson,
     markVoucherPaid,
     purgeVoucherData,
@@ -335,5 +337,45 @@ describe("purgeVoucherData", () => {
             where: { id: voucher.id },
         });
         expect(stored?.buyerName).toBe("Jana Testovací");
+    });
+});
+
+describe("importIssuedVoucher", () => {
+    it("records a voucher issued before the system, with its own code", async () => {
+        const code = `NVC-${generateVoucherCode().slice(4)}`;
+
+        const voucher = await importIssuedVoucher({
+            code,
+            amount: 550,
+            validUntil: day("2027-08-31"),
+            paidOn: day("2026-12-14"),
+            method: "TRANSFER",
+            by: "import",
+        });
+        createdIds.push(voucher.id);
+
+        expect(voucher).toMatchObject({
+            code,
+            amount: 550,
+            status: "PAID",
+            paymentMethod: "TRANSFER",
+            validUntil: day("2027-08-31"),
+        });
+        expect(Math.floor(voucher.variableSymbol / 1000)).toBe(2026);
+    });
+
+    it("refuses a code that is already taken", async () => {
+        const existing = await paidVoucher();
+
+        await expect(
+            importIssuedVoucher({
+                code: existing.code!,
+                amount: 550,
+                validUntil: day("2027-08-31"),
+                paidOn: day("2026-12-14"),
+                method: "TRANSFER",
+                by: "import",
+            })
+        ).rejects.toThrow();
     });
 });
