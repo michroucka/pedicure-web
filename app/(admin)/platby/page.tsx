@@ -123,8 +123,8 @@ export default async function PaymentsPage() {
                         Zrušené pro nezaplacení
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Když platba dorazila pozdě, objednávku obnovte a pak
-                        potvrďte.
+                        Když platba dorazila pozdě, obnovte objednávku – tím se
+                        platba rovnou potvrdí.
                     </p>
                     <ul className="mt-3 flex flex-col gap-3">
                         {cancelled.map((order) => (
@@ -145,11 +145,11 @@ export default async function PaymentsPage() {
                                         null,
                                         order.id
                                     )}
-                                    title="Obnovit objednávku?"
-                                    description={`VS ${order.variableSymbol} se vrátí mezi objednávky čekající na platbu.`}
-                                    confirmLabel="Obnovit"
+                                    title="Platba dorazila pozdě?"
+                                    description={`VS ${order.variableSymbol}, ${formatVoucherAmount(order.amount)}. Objednávka se obnoví a kupujícímu se hned pošle poukaz.`}
+                                    confirmLabel="Ano, obnovit a potvrdit"
                                 >
-                                    Obnovit objednávku
+                                    Platba dorazila, obnovit
                                 </ConfirmActionButton>
                             </li>
                         ))}

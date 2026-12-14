@@ -241,6 +241,16 @@ describe("proxy", () => {
             );
         });
 
+        it("hides the not yet approved terms while vouchers are off", async () => {
+            voucherFlag.enabled = false;
+            expectRedirect(
+                await visit(
+                    "https://www.pedikurakralovice.cz/obchodni-podminky"
+                ),
+                "https://www.pedikurakralovice.cz/"
+            );
+        });
+
         it("keeps an issued voucher's page reachable when vouchers are off", async () => {
             voucherFlag.enabled = false;
             expectPassThrough(

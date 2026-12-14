@@ -76,7 +76,7 @@ Kód z větve `feat/shared-business-info` je v `main` (PR #9).
   - [ ] Promítnout poukazy do `web-dokumenty` (zásady, záznamy o činnostech zpracování).
   - [ ] Na Vercelu nastavit `VOUCHER_PAYMENT_NOTIFY_EMAIL` (e-mail majitele účtu, necommitovat).
   - [ ] Založit účet majitele: `npm run create-admin -- <username> <email> <REPLACE_ME> payments`, předat mu odkaz `https://admin.pedikurakralovice.cz/platby` jako záložku.
-  - [ ] Naimportovat ručně prodaný poukaz: `npm run import-voucher -- NVC-CAV6-4KQ6 550 2027-08-31 <datum zaplacení YYYY-MM-DD> prevod`.
+  - [ ] Naimportovat ručně prodaný poukaz: `npm run import-voucher -- NVC-CAV6-4KQ6 550 2027-08-31 <datum zaplacení YYYY-MM-DD> prevod "<jméno kupujícího>" <e-mail kupujícího>`.
   - [ ] Na iPadu v provozovně vyzkoušet skener (povolit kameru).
 
 ## Po dokončení

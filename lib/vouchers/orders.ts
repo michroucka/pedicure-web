@@ -154,6 +154,8 @@ export async function importIssuedVoucher({
     paidOn,
     method,
     by,
+    buyerName,
+    buyerEmail,
 }: {
     code: string;
     amount: number;
@@ -161,6 +163,8 @@ export async function importIssuedVoucher({
     paidOn: Date;
     method: VoucherPaymentMethod;
     by: string;
+    buyerName?: string | null;
+    buyerEmail?: string | null;
 }): Promise<GiftVoucher> {
     if (await findVoucherByCode(code)) {
         throw new Error(`Poukaz ${code} už v databázi je.`);
@@ -169,6 +173,8 @@ export async function importIssuedVoucher({
         prisma.giftVoucher.create({
             data: {
                 amount,
+                buyerName: buyerName || null,
+                buyerEmail: buyerEmail || null,
                 orderToken: crypto.randomUUID(),
                 variableSymbol: await nextVariableSymbol(paidOn),
                 ...paymentData({ method, by, paidOn }),

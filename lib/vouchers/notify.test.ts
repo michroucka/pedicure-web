@@ -8,6 +8,18 @@ vi.mock("@/lib/resend-client", () => ({
     getResendClient: () => ({ emails: { send } }),
 }));
 vi.mock("@/lib/send-push", () => ({ sendPushNotification: push }));
+const pdfFailure = vi.hoisted(() => ({ error: null as Error | null }));
+vi.mock("./pdf", async (importOriginal) => {
+    const real = await importOriginal<typeof import("./pdf")>();
+    return {
+        renderVoucherPdf: (
+            ...args: Parameters<typeof real.renderVoucherPdf>
+        ) =>
+            pdfFailure.error
+                ? Promise.reject(pdfFailure.error)
+                : real.renderVoucherPdf(...args),
+    };
+});
 
 const {
     notifyVoucherPaid,
@@ -54,6 +66,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    pdfFailure.error = null;
     vi.unstubAllEnvs();
     vi.clearAllMocks();
 });
@@ -128,6 +141,23 @@ describe("notifyVoucherPaid", () => {
     });
 });
 
+describe("notifyVoucherPaid when the PDF can't be rendered", () => {
+    it("still tells the pedikérka, flagging that the voucher wasn't sent", async () => {
+        pdfFailure.error = new Error("font missing");
+        vi.spyOn(console, "error").mockImplementation(() => {});
+
+        await notifyVoucherPaid(paid);
+
+        expect(send).not.toHaveBeenCalled();
+        expect(push).toHaveBeenCalledWith(
+            expect.objectContaining({
+                body: expect.stringContaining("poukaz se nepodařilo odeslat"),
+            })
+        );
+        expect(console.error).toHaveBeenCalled();
+    });
+});
+
 describe("sendVoucherCancelledEmail", () => {
     it.each([
         ["UNPAID", "platba nedorazila"],
@@ -144,7 +174,7 @@ describe("a failing e-mail provider", () => {
         send.mockRejectedValue(new Error("Resend down"));
         const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
-        await expect(sendVoucherIssuedEmail(paid)).resolves.toBeUndefined();
+        await expect(sendVoucherIssuedEmail(paid)).resolves.toBe(false);
         expect(error).toHaveBeenCalled();
         error.mockRestore();
     });

@@ -25,17 +25,23 @@ type Email = Parameters<
     NonNullable<ReturnType<typeof getResendClient>>["emails"]["send"]
 >[0];
 
-async function send(email: Email, what: string): Promise<void> {
+// Resolves to whether the e-mail went out; failures are logged, not thrown.
+async function send(email: Email, what: string): Promise<boolean> {
     const resend = getResendClient();
     if (!resend) {
         console.error(`RESEND_API_KEY is not set, ${what} not sent.`);
-        return;
+        return false;
     }
     try {
         const { error } = await resend.emails.send(email);
-        if (error) console.error(`Failed to send ${what}:`, error);
+        if (error) {
+            console.error(`Failed to send ${what}:`, error);
+            return false;
+        }
+        return true;
     } catch (error) {
         console.error(`Failed to send ${what}:`, error);
+        return false;
     }
 }
 
@@ -102,17 +108,27 @@ export async function sendVoucherOrderEmails(
     );
 }
 
+// Resolves to false when the buyer should have got the voucher and didn't
+// (a voucher without an e-mail address has nothing to send - true).
 export async function sendVoucherIssuedEmail(
     voucher: GiftVoucher
-): Promise<void> {
-    if (!voucher.buyerEmail || !voucher.code || !voucher.validUntil) return;
+): Promise<boolean> {
+    if (!voucher.buyerEmail || !voucher.code || !voucher.validUntil) {
+        return true;
+    }
 
-    const pdf = await renderVoucherPdf({
-        code: voucher.code,
-        amount: voucher.amount,
-        validUntil: voucher.validUntil,
-    });
-    await send(
+    let pdf: Buffer;
+    try {
+        pdf = await renderVoucherPdf({
+            code: voucher.code,
+            amount: voucher.amount,
+            validUntil: voucher.validUntil,
+        });
+    } catch (error) {
+        console.error("Failed to render voucher PDF:", error);
+        return false;
+    }
+    return send(
         {
             from: EMAIL_FROM,
             to: voucher.buyerEmail,
@@ -136,11 +152,13 @@ export async function sendVoucherIssuedEmail(
 }
 
 // After any payment confirmation (transfer or at the shop).
+// The push goes out even when the e-mail fails - it's the only way anyone
+// learns the buyer paid and has no voucher.
 export async function notifyVoucherPaid(voucher: GiftVoucher): Promise<void> {
-    await sendVoucherIssuedEmail(voucher);
+    const delivered = await sendVoucherIssuedEmail(voucher);
     await sendPushNotification({
         title: "🎁 Prodán dárkový poukaz",
-        body: `${formatVoucherAmount(voucher.amount)}${voucher.buyerName ? ` – ${voucher.buyerName}` : ""}`,
+        body: `${formatVoucherAmount(voucher.amount)}${voucher.buyerName ? ` – ${voucher.buyerName}` : ""}${delivered ? "" : " – poukaz se nepodařilo odeslat, pošlete ho ze sekce Poukazy"}`,
         url: "/poukazy",
     });
 }

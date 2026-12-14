@@ -55,12 +55,24 @@ export async function refundTransferVoucherAction(id: string): Promise<Result> {
     return { ok: true };
 }
 
-// A transfer that arrived after the order was cancelled for non-payment.
+// A transfer that arrived after the order was cancelled for non-payment:
+// restored and confirmed in one step. Restored alone it would sit as
+// PENDING with its old createdAt and the daily cron would cancel it again.
 export async function restoreOrderAction(id: string): Promise<Result> {
-    await requirePaymentsUser();
+    const username = await requirePaymentsUser();
     if (!idSchema.safeParse(id).success) return { ok: false, error: STALE };
 
-    const voucher = await restoreCancelledOrder(id, new Date());
+    const restored = await restoreCancelledOrder(id, new Date());
+    const voucher =
+        restored &&
+        (await markVoucherPaid(id, {
+            method: "TRANSFER",
+            by: username,
+            paidOn: getCzechToday(),
+        }));
     revalidatePath("/platby");
-    return voucher ? { ok: true } : { ok: false, error: STALE };
+    if (!voucher) return { ok: false, error: STALE };
+
+    after(() => notifyVoucherPaid(voucher));
+    return { ok: true };
 }

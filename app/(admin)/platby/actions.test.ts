@@ -122,14 +122,20 @@ describe("refundTransferVoucherAction", () => {
 });
 
 describe("restoreOrderAction", () => {
-    it("brings back an order cancelled for non-payment", async () => {
+    it("restores a late-paid order and confirms the payment at once", async () => {
         const order = await pendingOrder();
         await cancelUnpaidOrder(order.id, new Date());
 
         expect(await restoreOrderAction(order.id)).toEqual({ ok: true });
+        // Restored only to be paid - left PENDING, the daily cron would
+        // cancel it again (createdAt is still over 14 days old).
         const stored = await prisma.giftVoucher.findUniqueOrThrow({
             where: { id: order.id },
         });
-        expect(stored.status).toBe("PENDING");
+        expect(stored.status).toBe("PAID");
+        expect(stored.paymentMethod).toBe("TRANSFER");
+        expect(notifyVoucherPaid).toHaveBeenCalledWith(
+            expect.objectContaining({ id: order.id })
+        );
     });
 });

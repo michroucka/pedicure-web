@@ -94,7 +94,11 @@ export default async function proxy(
         return NextResponse.redirect(new URL("/", request.url));
     }
 
-    if (!VOUCHERS_ENABLED && matchesPath(pathname, ["/darkovy-poukaz"])) {
+    // The terms exist only for the voucher shop - hidden with it.
+    if (
+        !VOUCHERS_ENABLED &&
+        matchesPath(pathname, ["/darkovy-poukaz", "/obchodni-podminky"])
+    ) {
         return NextResponse.redirect(new URL("/", request.url));
     }
 

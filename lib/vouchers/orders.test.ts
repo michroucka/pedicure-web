@@ -351,10 +351,14 @@ describe("importIssuedVoucher", () => {
             paidOn: day("2026-12-14"),
             method: "TRANSFER",
             by: "import",
+            buyerName: "Jana Kupující",
+            buyerEmail: "kupujici@example.test",
         });
         createdIds.push(voucher.id);
 
         expect(voucher).toMatchObject({
+            buyerName: "Jana Kupující",
+            buyerEmail: "kupujici@example.test",
             code,
             amount: 550,
             status: "PAID",
