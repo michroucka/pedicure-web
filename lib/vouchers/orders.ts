@@ -1,0 +1,322 @@
+import { Prisma, type GiftVoucher } from "@/lib/generated/prisma/client";
+import type { VoucherPaymentMethod } from "@/lib/generated/prisma/enums";
+import { prisma } from "@/lib/prisma";
+import { generateVoucherCode } from "./code";
+import {
+    BUYER_DATA_RETENTION_YEARS,
+    RESTORE_WINDOW_DAYS,
+    UNPAID_DELETE_DAYS,
+    UNPAID_ORDER_DAYS,
+    computeValidUntil,
+} from "./rules";
+
+// Every state change below is a conditional updateMany (where: the state
+// it starts from) followed by a reload. Two taps on "Platba dorazila", or
+// the tablet and a phone redeeming at once, then can't both win: the
+// second call matches no row and returns null.
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const UNIQUE_RETRIES = 10;
+const VARIABLE_SYMBOLS_PER_YEAR = 1000;
+
+function isUniqueViolation(error: unknown): boolean {
+    return (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+    );
+}
+
+// Two orders in the same moment read the same highest variable symbol -
+// the unique index rejects the second insert and it simply takes the next.
+async function withUniqueRetry<T>(attempt: () => Promise<T>): Promise<T> {
+    for (let tries = 1; ; tries++) {
+        try {
+            return await attempt();
+        } catch (error) {
+            if (!isUniqueViolation(error) || tries >= UNIQUE_RETRIES) {
+                throw error;
+            }
+        }
+    }
+}
+
+async function nextVariableSymbol(today: Date): Promise<number> {
+    const first = today.getUTCFullYear() * VARIABLE_SYMBOLS_PER_YEAR;
+    const latest = await prisma.giftVoucher.aggregate({
+        _max: { variableSymbol: true },
+        where: {
+            variableSymbol: {
+                gte: first,
+                lt: first + VARIABLE_SYMBOLS_PER_YEAR,
+            },
+        },
+    });
+    return (latest._max.variableSymbol ?? first) + 1;
+}
+
+async function reload(id: string, changed: number) {
+    if (changed === 0) return null;
+    return prisma.giftVoucher.findUnique({ where: { id } });
+}
+
+export async function createVoucherOrder(
+    buyer: {
+        amount: number;
+        buyerName: string;
+        buyerEmail: string;
+        buyerPhone?: string | null;
+    },
+    today: Date
+): Promise<GiftVoucher> {
+    return withUniqueRetry(async () =>
+        prisma.giftVoucher.create({
+            data: {
+                ...buyer,
+                buyerPhone: buyer.buyerPhone || null,
+                orderToken: crypto.randomUUID(),
+                variableSymbol: await nextVariableSymbol(today),
+            },
+        })
+    );
+}
+
+export async function countPendingOrdersForEmail(
+    email: string
+): Promise<number> {
+    return prisma.giftVoucher.count({
+        where: {
+            status: "PENDING",
+            buyerEmail: { equals: email, mode: "insensitive" },
+        },
+    });
+}
+
+type Payment = { method: VoucherPaymentMethod; by: string; paidOn: Date };
+
+function paymentData({ method, by, paidOn }: Payment) {
+    return {
+        status: "PAID" as const,
+        code: generateVoucherCode(),
+        validUntil: computeValidUntil(paidOn),
+        paymentMethod: method,
+        paidAt: new Date(),
+        paidBy: by,
+    };
+}
+
+export async function markVoucherPaid(
+    id: string,
+    payment: Payment
+): Promise<GiftVoucher | null> {
+    const { count } = await withUniqueRetry(() =>
+        prisma.giftVoucher.updateMany({
+            where: { id, status: "PENDING" },
+            data: paymentData(payment),
+        })
+    );
+    return reload(id, count);
+}
+
+// A voucher sold over the counter - paid on the spot, no order before it.
+export async function issueVoucherInPerson({
+    amount,
+    buyerName,
+    buyerEmail,
+    by,
+    paidOn,
+}: {
+    amount: number;
+    buyerName?: string | null;
+    buyerEmail?: string | null;
+    by: string;
+    paidOn: Date;
+}): Promise<GiftVoucher> {
+    return withUniqueRetry(async () =>
+        prisma.giftVoucher.create({
+            data: {
+                amount,
+                buyerName: buyerName || null,
+                buyerEmail: buyerEmail || null,
+                orderToken: crypto.randomUUID(),
+                variableSymbol: await nextVariableSymbol(paidOn),
+                ...paymentData({ method: "IN_PERSON", by, paidOn }),
+            },
+        })
+    );
+}
+
+export async function cancelUnpaidOrder(
+    id: string,
+    now: Date
+): Promise<GiftVoucher | null> {
+    const { count } = await prisma.giftVoucher.updateMany({
+        where: { id, status: "PENDING" },
+        data: { status: "CANCELLED", cancelReason: "UNPAID", cancelledAt: now },
+    });
+    return reload(id, count);
+}
+
+// Orders still unpaid UNPAID_ORDER_DAYS after they were placed.
+export async function cancelExpiredUnpaidOrders(
+    today: Date
+): Promise<GiftVoucher[]> {
+    const expired = await prisma.giftVoucher.findMany({
+        where: {
+            status: "PENDING",
+            createdAt: {
+                lt: new Date(today.getTime() - UNPAID_ORDER_DAYS * DAY_MS),
+            },
+        },
+        select: { id: true },
+    });
+
+    const now = new Date();
+    const cancelled = await Promise.all(
+        expired.map(({ id }) => cancelUnpaidOrder(id, now))
+    );
+    return cancelled.filter((voucher) => voucher !== null);
+}
+
+// The transfer arrived after the order was cancelled for non-payment.
+export async function restoreCancelledOrder(
+    id: string,
+    now: Date
+): Promise<GiftVoucher | null> {
+    const { count } = await prisma.giftVoucher.updateMany({
+        where: {
+            id,
+            status: "CANCELLED",
+            cancelReason: "UNPAID",
+            cancelledAt: {
+                gte: new Date(now.getTime() - RESTORE_WINDOW_DAYS * DAY_MS),
+            },
+        },
+        data: { status: "PENDING", cancelReason: null, cancelledAt: null },
+    });
+    return reload(id, count);
+}
+
+// Whoever took the money gives it back: the account owner for transfers,
+// the pedikérka for vouchers paid at the shop. A redeemed voucher can't
+// be refunded - the service was provided.
+export async function refundVoucher(
+    id: string,
+    { method, now }: { method: VoucherPaymentMethod; now: Date }
+): Promise<GiftVoucher | null> {
+    const { count } = await prisma.giftVoucher.updateMany({
+        where: { id, status: "PAID", paymentMethod: method, redeemedAt: null },
+        data: {
+            status: "CANCELLED",
+            cancelReason: "REFUNDED",
+            cancelledAt: now,
+        },
+    });
+    return reload(id, count);
+}
+
+export async function redeemVoucher(
+    id: string,
+    now: Date,
+    { today, allowExpired }: { today: Date; allowExpired: boolean }
+): Promise<GiftVoucher | null> {
+    const { count } = await prisma.giftVoucher.updateMany({
+        where: {
+            id,
+            status: "PAID",
+            redeemedAt: null,
+            ...(allowExpired ? {} : { validUntil: { gte: today } }),
+        },
+        data: { redeemedAt: now },
+    });
+    return reload(id, count);
+}
+
+// A redemption tapped by mistake - only shortly after, not as a way to
+// reuse a voucher later.
+const UNDO_REDEMPTION_HOURS = 24;
+
+export async function undoRedemption(
+    id: string,
+    now: Date
+): Promise<GiftVoucher | null> {
+    const { count } = await prisma.giftVoucher.updateMany({
+        where: {
+            id,
+            redeemedAt: {
+                gte: new Date(
+                    now.getTime() - UNDO_REDEMPTION_HOURS * 60 * 60 * 1000
+                ),
+            },
+        },
+        data: { redeemedAt: null },
+    });
+    return reload(id, count);
+}
+
+export async function extendVoucher(
+    id: string,
+    validUntil: Date
+): Promise<GiftVoucher | null> {
+    const { count } = await prisma.giftVoucher.updateMany({
+        where: { id, status: "PAID" },
+        data: { validUntil },
+    });
+    return reload(id, count);
+}
+
+export async function findVoucherByCode(
+    code: string
+): Promise<GiftVoucher | null> {
+    return prisma.giftVoucher.findUnique({ where: { code } });
+}
+
+// Monthly (data-retention cron). Unpaid orders were never a sale - gone
+// for good. Vouchers stay for the tax records, only the buyer's personal
+// data is erased once the voucher is over (redeemed, expired, cancelled)
+// for BUYER_DATA_RETENTION_YEARS.
+export async function purgeVoucherData(
+    today: Date
+): Promise<{ deletedOrders: number; erasedBuyers: number }> {
+    const unpaidCutoff = new Date(
+        today.getTime() - UNPAID_DELETE_DAYS * DAY_MS
+    );
+    const buyerCutoff = new Date(
+        Date.UTC(
+            today.getUTCFullYear() - BUYER_DATA_RETENTION_YEARS,
+            today.getUTCMonth(),
+            today.getUTCDate()
+        )
+    );
+
+    const [deleted, erased] = await prisma.$transaction([
+        prisma.giftVoucher.deleteMany({
+            where: {
+                status: "CANCELLED",
+                cancelReason: "UNPAID",
+                cancelledAt: { lt: unpaidCutoff },
+            },
+        }),
+        prisma.giftVoucher.updateMany({
+            where: {
+                buyerDataErasedAt: null,
+                OR: [
+                    { redeemedAt: { lt: buyerCutoff } },
+                    {
+                        status: "PAID",
+                        redeemedAt: null,
+                        validUntil: { lt: buyerCutoff },
+                    },
+                    { status: "CANCELLED", cancelledAt: { lt: buyerCutoff } },
+                ],
+            },
+            data: {
+                buyerName: null,
+                buyerEmail: null,
+                buyerPhone: null,
+                buyerDataErasedAt: today,
+            },
+        }),
+    ]);
+
+    return { deletedOrders: deleted.count, erasedBuyers: erased.count };
+}
