@@ -11,6 +11,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
     callbacks: {
         jwt: ({ token }) => revalidateAdminToken(token),
+        // The role decides which admin pages and actions are allowed
+        // (proxy.ts, lib/require-admin.ts), so it rides in the session.
+        session: ({ session, token }) => {
+            session.user.role = token.role;
+            return session;
+        },
     },
     providers: [
         Credentials({

@@ -97,6 +97,26 @@ describe("admin auth", () => {
             );
         });
 
+        it("carries the account's role in the token", async () => {
+            const token = await revalidateAdminToken(
+                issuedToken({ pwFingerprint: undefined })
+            );
+
+            expect(token?.role).toBe("ADMIN");
+        });
+
+        it("logs out after a role change", async () => {
+            const token = await revalidateAdminToken(
+                issuedToken({ pwFingerprint: undefined })
+            );
+            await prisma.adminUser.update({
+                where: { id: admin.id },
+                data: { role: "PAYMENTS" },
+            });
+
+            expect(await revalidateAdminToken(token!)).toBeNull();
+        });
+
         it("keeps a session whose account hasn't changed", async () => {
             expect(await revalidateAdminToken(issuedToken())).not.toBeNull();
         });

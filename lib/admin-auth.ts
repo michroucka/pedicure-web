@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import { z } from "zod";
 import type { JWT } from "next-auth/jwt";
 import { prisma } from "@/lib/prisma";
+import type { AdminRole } from "@/lib/generated/prisma/enums";
 
 // Auth.js callbacks for auth.ts, kept here so they can be tested without
 // a Next.js request.
@@ -14,6 +15,13 @@ declare module "@auth/core/jwt" {
         // a password change without ever putting the real hash in the
         // token. Undefined only on the very first call, right after sign-in.
         pwFingerprint?: string;
+        role?: AdminRole;
+    }
+}
+
+declare module "next-auth" {
+    interface User {
+        role?: AdminRole;
     }
 }
 
@@ -78,12 +86,15 @@ export async function revalidateAdminToken(token: JWT): Promise<JWT | null> {
         token.pwFingerprint !== undefined &&
         (token.name !== admin.username ||
             token.email !== admin.email ||
-            token.pwFingerprint !== currentFingerprint);
+            token.pwFingerprint !== currentFingerprint ||
+            // Tokens issued before roles existed have none - not a change.
+            (token.role !== undefined && token.role !== admin.role));
 
     if (changedSinceIssued) return null;
 
     token.name = admin.username;
     token.email = admin.email;
     token.pwFingerprint = currentFingerprint;
+    token.role = admin.role;
     return token;
 }
