@@ -5,6 +5,7 @@ import { CzechText } from "@/components/czech-text";
 import { VoucherOrderForm } from "@/components/marketing/voucher-order-form";
 import { stagger } from "@/lib/stagger";
 import { VOUCHER_VALIDITY_MONTHS } from "@/lib/vouchers/rules";
+import { getVoucherPresetAmounts } from "@/lib/vouchers/presets";
 import { submitVoucherOrder } from "./actions";
 
 export const metadata: Metadata = {
@@ -32,28 +33,31 @@ const STEPS = [
     },
 ];
 
-export default function DarkovyPoukazPage() {
+export default async function DarkovyPoukazPage() {
+    const presets = await getVoucherPresetAmounts();
+
     return (
         <CzechText>
             <section>
-                <div className="mx-auto max-w-5xl px-4 pt-12 pb-16 sm:px-6 md:pt-16">
-                    <h1
-                        className="enter"
-                        style={stagger(0)}
-                    >
-                        Dárkový poukaz
-                    </h1>
-                    <p
-                        className="enter mt-4 max-w-2xl text-base leading-relaxed text-balance text-muted-foreground"
-                        style={stagger(1)}
-                    >
-                        Darujte chvíli péče pro unavené nohy. Poukaz si můžete
-                        objednat online, nemusíte pro něj chodit osobně.
-                    </p>
+                <div className="mx-auto grid max-w-5xl gap-10 px-4 pt-12 pb-16 sm:px-6 md:grid-cols-[1fr_1.2fr] md:gap-12 md:pt-16">
+                    <div>
+                        <h1
+                            className="enter"
+                            style={stagger(0)}
+                        >
+                            Dárkový poukaz
+                        </h1>
+                        <p
+                            className="enter mt-4 max-w-2xl text-base leading-relaxed text-balance text-muted-foreground"
+                            style={stagger(1)}
+                        >
+                            Darujte chvíli péče pro unavené nohy. Poukaz si
+                            můžete objednat online, nemusíte pro něj chodit
+                            osobně.
+                        </p>
 
-                    <div className="mt-10 grid gap-10 md:grid-cols-[1fr_1.2fr] md:gap-12">
                         <ol
-                            className="enter flex flex-col gap-6"
+                            className="enter mt-10 flex flex-col gap-6"
                             style={stagger(2)}
                         >
                             {STEPS.map(({ icon: Icon, title, text }) => (
@@ -75,18 +79,19 @@ export default function DarkovyPoukazPage() {
                                 </li>
                             ))}
                         </ol>
-
-                        <Card
-                            className="enter"
-                            style={stagger(3)}
-                        >
-                            <CardContent>
-                                <VoucherOrderForm
-                                    submitAction={submitVoucherOrder}
-                                />
-                            </CardContent>
-                        </Card>
                     </div>
+
+                    <Card
+                        className="enter"
+                        style={stagger(3)}
+                    >
+                        <CardContent>
+                            <VoucherOrderForm
+                                presets={presets}
+                                submitAction={submitVoucherOrder}
+                            />
+                        </CardContent>
+                    </Card>
                 </div>
             </section>
         </CzechText>

@@ -38,8 +38,6 @@ import type {
     submitVoucherOrder,
 } from "@/app/(marketing)/darkovy-poukaz/actions";
 
-const QUICK_AMOUNTS = [500, 1000, 1500, 2000];
-
 const SUBMIT_ERRORS: Record<
     VoucherOrderError,
     { title: string; text: string }
@@ -63,8 +61,10 @@ const SUBMIT_ERRORS: Record<
 };
 
 export function VoucherOrderForm({
+    presets,
     submitAction,
 }: {
+    presets: number[];
     submitAction: typeof submitVoucherOrder;
 }) {
     const {
@@ -109,24 +109,24 @@ export function VoucherOrderForm({
                             Hodnota poukazu
                         </FieldLabel>
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                            {QUICK_AMOUNTS.map((quick) => (
+                            {presets.map((preset) => (
                                 <Button
-                                    key={quick}
+                                    key={preset}
                                     type="button"
                                     size="lg"
                                     variant="outline"
                                     className={cn(
-                                        Number(amount) === quick &&
+                                        Number(amount) === preset &&
                                             "border-primary bg-primary/10 text-primary hover:bg-primary/15"
                                     )}
-                                    aria-pressed={Number(amount) === quick}
+                                    aria-pressed={Number(amount) === preset}
                                     onClick={() =>
-                                        setValue("amount", quick, {
+                                        setValue("amount", preset, {
                                             shouldValidate: true,
                                         })
                                     }
                                 >
-                                    {quick.toLocaleString("cs-CZ")} Kč
+                                    {preset.toLocaleString("cs-CZ")} Kč
                                 </Button>
                             ))}
                         </div>

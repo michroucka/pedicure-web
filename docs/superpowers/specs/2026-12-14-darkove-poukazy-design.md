@@ -78,7 +78,7 @@ objemy, banka bez API), proto platba převodem s ručním potvrzením.
 
 ### Poukaz
 
-- **Hodnota** (Q1): libovolná částka v Kč, min. 300, max. 5000, krok 50.
+- **Hodnota** (Q1): libovolná částka v Kč, min. 300, max. 2000, krok 50.
 - **Jednorázový** (Q2): uplatní se celý najednou. Služba dražší -> klient
   doplatí; levnější -> rozdíl se nevrací (uvedeno v podmínkách).
 - **Platnost** (Q3): 12 měsíců od potvrzení platby, zaokrouhleno na konec

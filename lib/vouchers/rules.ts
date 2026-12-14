@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { GiftVoucher } from "@/lib/generated/prisma/client";
 
 export const VOUCHER_MIN_AMOUNT = 300;
-export const VOUCHER_MAX_AMOUNT = 5000;
+export const VOUCHER_MAX_AMOUNT = 2000;
 export const VOUCHER_AMOUNT_STEP = 50;
 export const VOUCHER_VALIDITY_MONTHS = 12;
 // Unpaid orders are cancelled after this many days...

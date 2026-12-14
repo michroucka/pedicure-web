@@ -25,7 +25,13 @@ const FILTERS: { value: string; label: string; states: VoucherState[] }[] = [
     },
 ];
 
-export function VoucherList({ vouchers }: { vouchers: VoucherListItem[] }) {
+export function VoucherList({
+    vouchers,
+    presets,
+}: {
+    vouchers: VoucherListItem[];
+    presets: number[];
+}) {
     const router = useRouter();
     const [query, setQuery] = useState("");
     const [filter, setFilter] = useState("valid");
@@ -158,6 +164,7 @@ export function VoucherList({ vouchers }: { vouchers: VoucherListItem[] }) {
                 }}
             />
             <VoucherIssueDialog
+                presets={presets}
                 open={isIssueOpen}
                 onOpenChange={setIsIssueOpen}
                 onIssued={(id) => {

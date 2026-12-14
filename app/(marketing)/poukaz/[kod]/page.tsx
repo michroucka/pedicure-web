@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
+import QRCode from "qrcode";
 import { Download, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,7 +12,11 @@ import { getCzechToday } from "@/lib/utils";
 import { normalizeVoucherCode } from "@/lib/vouchers/code";
 import { findVoucherByCode } from "@/lib/vouchers/orders";
 import { getVoucherState, type VoucherState } from "@/lib/vouchers/rules";
-import { formatVoucherAmount, formatVoucherDate } from "@/lib/vouchers/format";
+import {
+    formatVoucherAmount,
+    formatVoucherDate,
+    voucherPublicUrl,
+} from "@/lib/vouchers/format";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -46,6 +51,14 @@ export default async function VoucherPage({
     const state = getVoucherState(voucher, getCzechToday());
     if (state === "pending") notFound();
     const valid = state === "valid";
+    // Same QR as on the PDF, so the recipient can show it from the phone.
+    const qrSvg = valid
+        ? await QRCode.toString(voucherPublicUrl(code), {
+              type: "svg",
+              errorCorrectionLevel: "M",
+              margin: 2,
+          })
+        : null;
 
     return (
         <CzechText>
@@ -81,6 +94,21 @@ export default async function VoucherPage({
                                 {state === "cancelled" &&
                                     "Tento poukaz byl zrušen a nejde uplatnit."}
                             </p>
+                            {qrSvg && (
+                                <figure className="mt-6 w-min">
+                                    {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL, nothing for next/image to optimise */}
+                                    <img
+                                        src={`data:image/svg+xml;base64,${Buffer.from(qrSvg).toString("base64")}`}
+                                        alt={`QR kód poukazu ${code}`}
+                                        width={176}
+                                        height={176}
+                                        className="max-w-none rounded-lg bg-white"
+                                    />
+                                    <figcaption className="mt-2 text-xs text-balance text-muted-foreground">
+                                        Při návštěvě stačí ukázat tento kód
+                                    </figcaption>
+                                </figure>
+                            )}
                             {valid && (
                                 <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
                                     {BOOKING_ENABLED && (

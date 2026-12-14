@@ -8,11 +8,11 @@ import {
 const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
 describe("voucherAmountSchema", () => {
-    it.each([300, 550, 5000])("accepts %i Kč", (amount) => {
+    it.each([300, 550, 2000])("accepts %i Kč", (amount) => {
         expect(voucherAmountSchema.safeParse(amount).success).toBe(true);
     });
 
-    it.each([299, 250, 5050, 325, 0, 550.5])("rejects %d Kč", (amount) => {
+    it.each([299, 250, 2050, 325, 0, 550.5])("rejects %d Kč", (amount) => {
         expect(voucherAmountSchema.safeParse(amount).success).toBe(false);
     });
 });

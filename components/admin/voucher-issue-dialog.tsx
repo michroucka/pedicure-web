@@ -20,14 +20,14 @@ import {
 } from "@/lib/vouchers/rules";
 import { issueVoucherAction } from "@/app/(admin)/(dashboard)/poukazy/actions";
 
-const QUICK_AMOUNTS = [500, 1000, 1500, 2000];
-
 // A voucher sold and paid at the shop, issued on the spot.
 export function VoucherIssueDialog({
+    presets,
     open,
     onOpenChange,
     onIssued,
 }: {
+    presets: number[];
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onIssued: (id: string) => void;
@@ -96,7 +96,7 @@ export function VoucherIssueDialog({
                     <div className="flex flex-col gap-2">
                         <span className="text-sm font-medium">Hodnota</span>
                         <div className="grid grid-cols-4 gap-2">
-                            {QUICK_AMOUNTS.map((quick) => (
+                            {presets.map((quick) => (
                                 <Button
                                     key={quick}
                                     type="button"

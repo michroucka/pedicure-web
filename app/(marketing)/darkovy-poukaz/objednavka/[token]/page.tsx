@@ -38,7 +38,7 @@ export default async function VoucherOrderPage({
     return (
         <CzechText>
             <section>
-                <div className="mx-auto max-w-xl px-4 pt-12 pb-16 sm:px-6 md:pt-16">
+                <div className="mx-auto max-w-2xl px-4 pt-12 pb-16 sm:px-6 md:pt-16">
                     {paid ? (
                         <>
                             <h1>Poukaz je zaplacený</h1>
@@ -68,7 +68,7 @@ export default async function VoucherOrderPage({
 
                             <Card className="mt-8">
                                 <CardContent className="flex flex-col gap-6 sm:flex-row sm:items-center">
-                                    <dl className="grid flex-1 gap-x-4 text-sm sm:grid-cols-[auto_1fr] sm:gap-y-2 [&_dd]:mb-2 sm:[&_dd]:mb-0 [&_dt]:text-xs sm:[&_dt]:text-sm">
+                                    <dl className="grid flex-1 gap-x-4 text-sm sm:grid-cols-[auto_1fr] sm:gap-y-2 [&_dd]:mb-2 sm:[&_dd]:mb-0 [&_dt]:text-xs sm:[&_dt]:text-sm sm:[&_dt]:whitespace-nowrap">
                                         <dt className="text-muted-foreground">
                                             Částka
                                         </dt>
@@ -88,16 +88,16 @@ export default async function VoucherOrderPage({
                                             {voucher.variableSymbol}
                                         </dd>
                                     </dl>
-                                    <figure className="mx-auto shrink-0 text-center">
+                                    <figure className="mx-auto w-min shrink-0 text-center">
                                         {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL, nothing for next/image to optimise */}
                                         <img
                                             src={`data:image/svg+xml;base64,${Buffer.from(qrSvg).toString("base64")}`}
                                             alt="QR platba"
                                             width={176}
                                             height={176}
-                                            className="rounded-lg bg-white"
+                                            className="max-w-none rounded-lg bg-white"
                                         />
-                                        <figcaption className="mt-2 text-xs text-muted-foreground">
+                                        <figcaption className="mt-2 text-xs text-balance text-muted-foreground">
                                             QR platba pro bankovní aplikaci
                                         </figcaption>
                                     </figure>
