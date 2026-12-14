@@ -71,6 +71,14 @@ Kód z větve `feat/shared-business-info` je v `main` (PR #9).
 
 - [x] **14. Admin účty** (hotovo 2026-10-23): silné heslo a 2FA na Vercelu, Neonu, Resendu, SMSManageru a GitHubu (zavázáno ve zpracovatelské smlouvě, čl. III odst. 3).
 
+- [ ] **15. Dárkové poukazy – před zapnutím `VOUCHERS_ENABLED`**
+  - [ ] Projít a schválit `/obchodni-podminky` (právní minimum pro prodej na dálku) a doplněný účel „Prodej dárkových poukazů“ v zásadách ochrany osobních údajů; `EFFECTIVE_DATE` v obou přepsat na datum nasazení.
+  - [ ] Promítnout poukazy do `web-dokumenty` (zásady, záznamy o činnostech zpracování).
+  - [ ] Na Vercelu nastavit `VOUCHER_PAYMENT_NOTIFY_EMAIL` (e-mail majitele účtu, necommitovat).
+  - [ ] Založit účet majitele: `npm run create-admin -- <username> <email> <REPLACE_ME> payments`, předat mu odkaz `https://admin.pedikurakralovice.cz/platby` jako záložku.
+  - [ ] Naimportovat ručně prodaný poukaz: `npm run import-voucher -- NVC-CAV6-4KQ6 550 2027-08-31 <datum zaplacení YYYY-MM-DD> prevod "<jméno kupujícího>" <e-mail kupujícího>`.
+  - [ ] Na iPadu v provozovně vyzkoušet skener (povolit kameru).
+
 ## Po dokončení
 
 - [ ] Podepsat dokumenty z `web-dokumenty` (`./build.ps1 pedikura`): smlouva o dílo, zpracovatelská smlouva, předávací protokol. Po zaplacení potvrzení o přijetí platby. PDF znovu vygenerována 2026-10-23 (GitHub mezi zpracovateli, Vercel placený zhotovitelem).

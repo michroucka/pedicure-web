@@ -119,11 +119,20 @@ model Booking {
   @@index([groupId])
 }
 
+// ADMIN = the pedikérka (whole admin). PAYMENTS = the bank account owner,
+// who only confirms voucher payments on /platby and must not see bookings
+// or clients (proxy.ts, requireAdmin/requirePaymentsUser).
+enum AdminRole {
+  ADMIN
+  PAYMENTS
+}
+
 model AdminUser {
   id                  String              @id @default(cuid())
   username            String              @unique
   email               String              @unique
   passwordHash        String
+  role                AdminRole           @default(ADMIN)
   pushSubscriptions   PushSubscription[]
 }
 
@@ -136,4 +145,52 @@ model PushSubscription {
   auth          String
   userAgent     String?
   createdAt     DateTime    @default(now())
+}
+enum GiftVoucherStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+enum VoucherPaymentMethod {
+  TRANSFER
+  IN_PERSON
+}
+
+enum VoucherCancelReason {
+  UNPAID
+  REFUNDED
+}
+
+// One row = an order and, once paid, the voucher itself (lib/vouchers/).
+// The code only exists from payment on, so an unpaid order can never be
+// redeemed. "Expired" isn't stored - it's derived from validUntil.
+model GiftVoucher {
+  id                  String                  @id @default(cuid())
+  // Unguessable id of the order's payment-instructions page.
+  orderToken          String                  @unique
+  // year * 1000 + sequence, e.g. 2026001 - what the buyer types into
+  // their bank and the account owner matches payments by.
+  variableSymbol      Int                     @unique
+  amount              Int
+  // Erased by the data-retention cron (buyerDataErasedAt), the voucher
+  // record itself stays for tax records.
+  buyerName           String?
+  buyerEmail          String?
+  buyerPhone          String?
+  status              GiftVoucherStatus       @default(PENDING)
+  code                String?                 @unique
+  validUntil          DateTime?
+  paymentMethod       VoucherPaymentMethod?
+  paidAt              DateTime?
+  // Username of whoever confirmed the payment.
+  paidBy              String?
+  redeemedAt          DateTime?
+  cancelledAt         DateTime?
+  cancelReason        VoucherCancelReason?
+  buyerDataErasedAt   DateTime?
+  createdAt           DateTime                @default(now())
+
+  @@index([status])
+  @@index([buyerEmail])
 }

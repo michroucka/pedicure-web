@@ -16,8 +16,10 @@ const CONTENT_SECURITY_POLICY = [
     // nonce-based policy would force every page to render dynamically,
     // losing static marketing pages. 'unsafe-eval' only for dev (React
     // Refresh). Cloudflare Turnstile on the booking form; Vercel Analytics
-    // loads from its own origin outside production.
-    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com https://va.vercel-scripts.com${vercelToolbar}`,
+    // loads from its own origin outside production. 'wasm-unsafe-eval':
+    // the voucher scanner decodes QR codes in WebAssembly (self-hosted,
+    // public/zxing).
+    `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com https://va.vercel-scripts.com${vercelToolbar}`,
     `style-src 'self' 'unsafe-inline'${vercelToolbar}`,
     // QR payment image in the admin (api.paylibo.com), map tiles on the
     // contact page (tile.openstreetmap.org)
@@ -42,14 +44,21 @@ const SECURITY_HEADERS = [
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     // screen-wake-lock stays allowed: the admin keeps the tablet awake
-    // (components/admin/keep-awake.tsx).
+    // (components/admin/keep-awake.tsx). Camera for the voucher scanner,
+    // own origin only.
     {
         key: "Permissions-Policy",
-        value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
     },
 ];
 
 const nextConfig: NextConfig = {
+    // Voucher PDFs (lib/vouchers/pdf.tsx) read fonts and the logo from disk
+    // at runtime - file tracing can't see a path built with path.join, so
+    // the assets are added to every server function explicitly.
+    outputFileTracingIncludes: {
+        "/*": ["./lib/vouchers/assets/**/*"],
+    },
     async headers() {
         return [{ source: "/:path*", headers: SECURITY_HEADERS }];
     },

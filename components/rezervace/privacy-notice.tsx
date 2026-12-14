@@ -3,11 +3,16 @@ import { CzechText } from "@/components/czech-text";
 
 // Informative only, no consent checkbox: the legal basis for processing
 // booking data is performance of a contract (Art. 6(1)(b) GDPR), not consent.
-export function PrivacyNotice() {
+export function PrivacyNotice({
+    submitted = "rezervace",
+}: {
+    // Genitive of what the form sends: "Odesláním rezervace/objednávky".
+    submitted?: string;
+}) {
     return (
         <CzechText>
             <p className="mt-6 text-xs leading-relaxed text-pretty text-muted-foreground">
-                Odesláním rezervace berete na vědomí zpracování osobních údajů
+                Odesláním {submitted} berete na vědomí zpracování osobních údajů
                 podle{" "}
                 <Link
                     href="/ochrana-osobnich-udaju"

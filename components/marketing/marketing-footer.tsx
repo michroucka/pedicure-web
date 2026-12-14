@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { VOUCHERS_ENABLED } from "@/lib/vouchers-enabled";
 import { BUSINESS_INFO, OPERATOR_INFO } from "@/lib/business-info";
 import { MonochromeLogo } from "@/components/marketing/monochrome-logo";
 import { CzechText } from "@/components/czech-text";
@@ -147,6 +148,14 @@ export function MarketingFooter() {
                             >
                                 Ochrana osobních údajů
                             </Link>
+                            {VOUCHERS_ENABLED && (
+                                <Link
+                                    href="/obchodni-podminky"
+                                    className={LINK_CLASSES}
+                                >
+                                    Obchodní podmínky
+                                </Link>
+                            )}
                         </div>
                         <div className="flex flex-col items-start gap-3 md:flex-row md:justify-between">
                             <p>

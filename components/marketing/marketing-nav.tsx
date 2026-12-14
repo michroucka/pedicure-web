@@ -16,11 +16,15 @@ import {
 } from "@/components/ui/sheet";
 import { BOOKING_ENABLED } from "@/lib/booking-enabled";
 import { BUSINESS_INFO } from "@/lib/business-info";
+import { VOUCHERS_ENABLED } from "@/lib/vouchers-enabled";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
     { href: "/#o-mne", label: "O mně" },
     { href: "/cenik", label: "Ceník" },
+    ...(VOUCHERS_ENABLED
+        ? [{ href: "/darkovy-poukaz", label: "Dárkový poukaz" }]
+        : []),
     { href: "/kontakt", label: "Kontakt" },
 ];
 

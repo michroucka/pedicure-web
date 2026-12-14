@@ -24,7 +24,14 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         rules: {
             userAgent: "*",
             allow: "/",
-            disallow: ["/api/", "/rezervace/"],
+            // Voucher pages carry a code or an order token in the URL - not
+            // for search results.
+            disallow: [
+                "/api/",
+                "/rezervace/",
+                "/poukaz/",
+                "/darkovy-poukaz/objednavka/",
+            ],
         },
         sitemap: `https://${CANONICAL_HOST}/sitemap.xml`,
     };
