@@ -5,6 +5,10 @@ import {
     CLIENT_RETENTION_YEARS,
 } from "@/lib/data-retention";
 import { CzechText } from "@/components/czech-text";
+import {
+    BUYER_DATA_RETENTION_YEARS,
+    UNPAID_DELETE_DAYS,
+} from "@/lib/vouchers/rules";
 
 export const metadata: Metadata = {
     title: "Ochrana osobních údajů",
@@ -13,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 // Bump on every substantive change to the text below.
-const EFFECTIVE_DATE = "17. 11. 2026";
+const EFFECTIVE_DATE = "14. 12. 2026";
 
 // `data` only where Art. 13 GDPR isn't enough: guest names come from the main
 // contact (Art. 14), and the client never types the web technical data.
@@ -33,6 +37,12 @@ const PURPOSES: {
         purpose: "Evidence klientů a historie návštěv",
         basis: "oprávněný zájem na evidenci klientů a ochraně práv (čl. 6 odst. 1 písm. f GDPR)",
         retention: `${CLIENT_RETENTION_YEARS} roky od poslední návštěvy`,
+    },
+    {
+        purpose: "Prodej dárkových poukazů",
+        data: "jméno, e-mail a nepovinně telefon kupujícího, hodnota a kód poukazu",
+        basis: "plnění smlouvy (čl. 6 odst. 1 písm. b GDPR)",
+        retention: `nezaplacená objednávka do ${UNPAID_DELETE_DAYS} dní od zrušení; údaje kupujícího ${BUYER_DATA_RETENTION_YEARS} roky od uplatnění, propadnutí nebo zrušení poukazu (samotný záznam o prodeji bez osobních údajů zůstává kvůli daňové evidenci)`,
     },
     {
         purpose:
@@ -136,8 +146,9 @@ export default function OchranaOsobnichUdajuPage() {
                             profilování.
                         </p>
                         <p className={P}>
-                            Poskytnutí údajů k rezervaci je dobrovolné, bez nich
-                            ale rezervaci online provést nelze.
+                            Poskytnutí údajů k rezervaci nebo objednávce poukazu
+                            je dobrovolné, bez nich ale rezervaci ani objednávku
+                            online provést nelze.
                         </p>
 
                         <h2 className={H2}>Kdo k údajům má přístup</h2>
