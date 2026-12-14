@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CircleCheck } from "lucide-react";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/prisma";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CzechText } from "@/components/czech-text";
 import { getPaymentAccount } from "@/lib/vouchers/spayd";
@@ -28,11 +30,16 @@ export default async function VoucherOrderPage({
 
     const paid = voucher.status === "PAID";
     const cancelled = voucher.status === "CANCELLED";
-    const qrSvg = await QRCode.toString(voucherPaymentSpayd(voucher), {
-        type: "svg",
-        errorCorrectionLevel: "M",
-        margin: 2,
-    });
+    const refunded = cancelled && voucher.cancelReason === "REFUNDED";
+    // Payment details only while there is something to pay.
+    const qrSvg =
+        paid || cancelled
+            ? ""
+            : await QRCode.toString(voucherPaymentSpayd(voucher), {
+                  type: "svg",
+                  errorCorrectionLevel: "M",
+                  margin: 2,
+              });
     const amountLabel = formatVoucherAmount(voucher.amount);
 
     return (
@@ -45,6 +52,25 @@ export default async function VoucherOrderPage({
                             <p className="mt-4 text-base leading-relaxed text-muted-foreground">
                                 Platba dorazila a poukaz odešel na{" "}
                                 {voucher.buyerEmail ?? "Váš e-mail"}. Děkuji!
+                            </p>
+                            {voucher.code && (
+                                <Button
+                                    asChild
+                                    size="lg"
+                                    className="mt-6"
+                                >
+                                    <Link href={`/poukaz/${voucher.code}`}>
+                                        Zobrazit poukaz
+                                    </Link>
+                                </Button>
+                            )}
+                        </>
+                    ) : refunded ? (
+                        <>
+                            <h1>Poukaz byl zrušen</h1>
+                            <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+                                Peníze za poukaz byly vráceny a poukaz už nejde
+                                uplatnit.
                             </p>
                         </>
                     ) : cancelled ? (

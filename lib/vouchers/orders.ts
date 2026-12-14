@@ -17,7 +17,8 @@ import {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const UNIQUE_RETRIES = 10;
-const VARIABLE_SYMBOLS_PER_YEAR = 1000;
+// VS = year * 10000 + order of the year: 20260001, 20260002, ...
+const VARIABLE_SYMBOLS_PER_YEAR = 10000;
 
 function isUniqueViolation(error: unknown): boolean {
     return (
@@ -51,7 +52,13 @@ async function nextVariableSymbol(today: Date): Promise<number> {
             },
         },
     });
-    return (latest._max.variableSymbol ?? first) + 1;
+    const next = (latest._max.variableSymbol ?? first) + 1;
+    if (next >= first + VARIABLE_SYMBOLS_PER_YEAR) {
+        throw new Error(
+            `Došly variabilní symboly pro rok ${today.getUTCFullYear()}.`
+        );
+    }
+    return next;
 }
 
 async function reload(id: string, changed: number) {
@@ -298,7 +305,7 @@ export async function extendVoucher(
     validUntil: Date
 ): Promise<GiftVoucher | null> {
     const { count } = await prisma.giftVoucher.updateMany({
-        where: { id, status: "PAID" },
+        where: { id, status: "PAID", redeemedAt: null },
         data: { validUntil },
     });
     return reload(id, count);
@@ -310,13 +317,15 @@ export async function findVoucherByCode(
     return prisma.giftVoucher.findUnique({ where: { code } });
 }
 
-// Monthly (data-retention cron). Unpaid orders were never a sale - gone
-// for good. Vouchers stay for the tax records, only the buyer's personal
-// data is erased once the voucher is over (redeemed, expired, cancelled)
-// for BUYER_DATA_RETENTION_YEARS.
+// Monthly (data-retention cron). Only the buyer's personal data goes, the
+// rows stay: vouchers for the tax records, unpaid orders (erased
+// UNPAID_DELETE_DAYS after cancellation) so their variable symbol is never
+// handed out again - a late transfer must not pay for someone else's order.
+// A voucher's buyer is erased once it is over (redeemed, expired,
+// cancelled) for BUYER_DATA_RETENTION_YEARS.
 export async function purgeVoucherData(
     today: Date
-): Promise<{ deletedOrders: number; erasedBuyers: number }> {
+): Promise<{ erasedBuyers: number }> {
     const unpaidCutoff = new Date(
         today.getTime() - UNPAID_DELETE_DAYS * DAY_MS
     );
@@ -328,35 +337,31 @@ export async function purgeVoucherData(
         )
     );
 
-    const [deleted, erased] = await prisma.$transaction([
-        prisma.giftVoucher.deleteMany({
-            where: {
-                status: "CANCELLED",
-                cancelReason: "UNPAID",
-                cancelledAt: { lt: unpaidCutoff },
-            },
-        }),
-        prisma.giftVoucher.updateMany({
-            where: {
-                buyerDataErasedAt: null,
-                OR: [
-                    { redeemedAt: { lt: buyerCutoff } },
-                    {
-                        status: "PAID",
-                        redeemedAt: null,
-                        validUntil: { lt: buyerCutoff },
-                    },
-                    { status: "CANCELLED", cancelledAt: { lt: buyerCutoff } },
-                ],
-            },
-            data: {
-                buyerName: null,
-                buyerEmail: null,
-                buyerPhone: null,
-                buyerDataErasedAt: today,
-            },
-        }),
-    ]);
+    const erased = await prisma.giftVoucher.updateMany({
+        where: {
+            buyerDataErasedAt: null,
+            OR: [
+                {
+                    status: "CANCELLED",
+                    cancelReason: "UNPAID",
+                    cancelledAt: { lt: unpaidCutoff },
+                },
+                { redeemedAt: { lt: buyerCutoff } },
+                {
+                    status: "PAID",
+                    redeemedAt: null,
+                    validUntil: { lt: buyerCutoff },
+                },
+                { status: "CANCELLED", cancelledAt: { lt: buyerCutoff } },
+            ],
+        },
+        data: {
+            buyerName: null,
+            buyerEmail: null,
+            buyerPhone: null,
+            buyerDataErasedAt: today,
+        },
+    });
 
-    return { deletedOrders: deleted.count, erasedBuyers: erased.count };
+    return { erasedBuyers: erased.count };
 }

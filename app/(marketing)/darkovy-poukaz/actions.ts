@@ -11,6 +11,7 @@ import {
     createVoucherOrder,
 } from "@/lib/vouchers/orders";
 import { sendVoucherOrderEmails } from "@/lib/vouchers/notify";
+import { getPaymentAccount } from "@/lib/vouchers/spayd";
 import { voucherOrderSchema, type VoucherOrderInput } from "./schema";
 
 export type VoucherOrderError =
@@ -23,6 +24,13 @@ export async function submitVoucherOrder(
     // proxy.ts already keeps the page away, but a server action can be
     // called from anywhere.
     if (!VOUCHERS_ENABLED) return { error: "disabled" };
+
+    try {
+        getPaymentAccount();
+    } catch (error) {
+        console.error("Voucher order refused:", error);
+        return { error: "disabled" };
+    }
 
     const parsed = voucherOrderSchema.safeParse(data);
     if (!parsed.success) return { error: "invalid" };

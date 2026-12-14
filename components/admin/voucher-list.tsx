@@ -10,9 +10,11 @@ import { VoucherStateBadge } from "@/components/admin/voucher-state-badge";
 import { VoucherDetailDialog } from "@/components/admin/voucher-detail-dialog";
 import { VoucherScannerDialog } from "@/components/admin/voucher-scanner-dialog";
 import { VoucherIssueDialog } from "@/components/admin/voucher-issue-dialog";
-import { normalizeForSearch } from "@/lib/utils";
 import { formatVoucherAmount } from "@/lib/vouchers/format";
-import type { VoucherListItem } from "@/lib/vouchers/list-item";
+import {
+    matchesVoucherSearch,
+    type VoucherListItem,
+} from "@/lib/vouchers/list-item";
 import type { VoucherState } from "@/lib/vouchers/rules";
 
 const FILTERS: { value: string; label: string; states: VoucherState[] }[] = [
@@ -40,18 +42,9 @@ export function VoucherList({
     const [isScannerOpen, setIsScannerOpen] = useState(false);
     const [isIssueOpen, setIsIssueOpen] = useState(false);
 
-    const normalized = normalizeForSearch(query.trim()).replaceAll("-", "");
-    const filtered = normalized
+    const filtered = query.trim()
         ? // Searching looks through everything, whatever the tab.
-          vouchers.filter(
-              (v) =>
-                  (v.code?.replaceAll("-", "").toLowerCase() ?? "").includes(
-                      normalized
-                  ) ||
-                  String(v.variableSymbol).includes(normalized) ||
-                  normalizeForSearch(v.buyerName ?? "").includes(normalized) ||
-                  (v.buyerEmail?.toLowerCase().includes(normalized) ?? false)
-          )
+          vouchers.filter((v) => matchesVoucherSearch(v, query))
         : vouchers.filter((v) =>
               FILTERS.find((f) => f.value === filter)!.states.includes(v.state)
           );
@@ -93,7 +86,7 @@ export function VoucherList({
                         className="pl-8"
                     />
                 </div>
-                {!normalized && (
+                {!query.trim() && (
                     <Tabs
                         value={filter}
                         onValueChange={setFilter}

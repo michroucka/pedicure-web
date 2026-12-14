@@ -223,7 +223,7 @@ portfolio/reálný projekt pro rodinu. Doména je koupená.
   se upsertne, ne duplikuje)
 
 **GiftVoucher** (elektronický dárkový poukaz)
-- id, orderToken (URL stránky objednávky), variableSymbol (rok*1000 +
+- id, orderToken (URL stránky objednávky), variableSymbol (rok*10000 +
   pořadí, unique), amount, buyerName/Email/Phone (nullable), status
   (`PENDING` / `PAID` / `CANCELLED`), code (`NVC-XXXX-XXXX`, vzniká až
   po zaplacení), validUntil (konec měsíce za 12 měsíců), paymentMethod
@@ -323,7 +323,9 @@ portfolio/reálný projekt pro rodinu. Doména je koupená.
   platnost. QR na poukazu vede na veřejnou `/poukaz/<kód>` (mimo admin
   subdoménu – ta zůstává nezjistitelná). Denní cron
   `api/cron/voucher-orders` ruší objednávky nezaplacené 14 dní, měsíční
-  data-retention cron maže neplacené objednávky a údaje kupujících.
+  data-retention cron maže údaje kupujících (u neplacených objednávek po
+  60 dnech od zrušení). Řádky zůstávají, aby se variabilní symbol nikdy
+  nepřidělil znovu – pozdní platba by jinak zaplatila cizí objednávku.
   Upozornění na novou objednávku jde na `VOUCHER_PAYMENT_NOTIFY_EMAIL`
 
 ## Admin UX – DŮLEŽITÉ

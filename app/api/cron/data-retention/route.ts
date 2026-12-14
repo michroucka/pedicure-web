@@ -43,13 +43,12 @@ export async function GET(request: NextRequest) {
     // Counts only – logging names/phones would keep the very data we just
     // deleted around in Vercel logs.
     console.log(
-        `Data retention: deleted ${deletedClients.count} clients, ${deletedBookings.count} bookings, ${vouchers.deletedOrders} unpaid voucher orders; erased ${vouchers.erasedBuyers} voucher buyers`
+        `Data retention: deleted ${deletedClients.count} clients, ${deletedBookings.count} bookings; erased ${vouchers.erasedBuyers} voucher buyers`
     );
 
     return NextResponse.json({
         clients: deletedClients.count,
         bookings: deletedBookings.count,
-        voucherOrders: vouchers.deletedOrders,
         voucherBuyers: vouchers.erasedBuyers,
     });
 }

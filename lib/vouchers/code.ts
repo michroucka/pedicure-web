@@ -36,7 +36,17 @@ export function normalizeVoucherCode(input: string): string | null {
 // or older QR may hold just the code.
 export function extractVoucherCode(scanned: string): string | null {
     const fromUrl = /\/poukaz\/([^/?#\s]+)/.exec(scanned);
-    return normalizeVoucherCode(
-        fromUrl ? decodeURIComponent(fromUrl[1]) : scanned
-    );
+    if (!fromUrl) return normalizeVoucherCode(scanned);
+    const segment = safeDecodeURIComponent(fromUrl[1]);
+    return segment === null ? null : normalizeVoucherCode(segment);
+}
+
+// decodeURIComponent throws on a stray "%" - from a URL typed by hand
+// that is just a wrong code, not an error.
+export function safeDecodeURIComponent(value: string): string | null {
+    try {
+        return decodeURIComponent(value);
+    } catch {
+        return null;
+    }
 }

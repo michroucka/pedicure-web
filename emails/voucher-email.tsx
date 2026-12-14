@@ -13,6 +13,7 @@ import {
     Text,
 } from "@react-email/components";
 import { BUSINESS_INFO } from "../lib/business-info";
+import { UNPAID_ORDER_DAYS } from "../lib/vouchers/rules";
 import {
     BASE_URL,
     BRAND,
@@ -115,8 +116,8 @@ export function VoucherEmail(props: VoucherEmailProps) {
                                 />
                             </Section>
                             <Text style={mutedText}>
-                                Když platba do 14 dní nedorazí, objednávka se
-                                zruší. Platební údaje najdete i na{" "}
+                                Když platba do {UNPAID_ORDER_DAYS} dní nedorazí,
+                                objednávka se zruší. Platební údaje najdete i na{" "}
                                 <Link
                                     href={props.orderUrl}
                                     style={inlineLink}

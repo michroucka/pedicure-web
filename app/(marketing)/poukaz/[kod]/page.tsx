@@ -9,7 +9,10 @@ import { CzechText } from "@/components/czech-text";
 import { BOOKING_ENABLED } from "@/lib/booking-enabled";
 import { BUSINESS_INFO } from "@/lib/business-info";
 import { getCzechToday } from "@/lib/utils";
-import { normalizeVoucherCode } from "@/lib/vouchers/code";
+import {
+    normalizeVoucherCode,
+    safeDecodeURIComponent,
+} from "@/lib/vouchers/code";
 import { findVoucherByCode } from "@/lib/vouchers/orders";
 import { getVoucherState, type VoucherState } from "@/lib/vouchers/rules";
 import {
@@ -40,8 +43,8 @@ export default async function VoucherPage({
 }: {
     params: Promise<{ kod: string }>;
 }) {
-    const raw = decodeURIComponent((await params).kod);
-    const code = normalizeVoucherCode(raw);
+    const raw = safeDecodeURIComponent((await params).kod);
+    const code = raw === null ? null : normalizeVoucherCode(raw);
     if (!code) notFound();
     // One URL per voucher, whatever was typed into the address bar.
     if (code !== raw) permanentRedirect(`/poukaz/${code}`);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { CameraOff, Search } from "lucide-react";
+import { CameraOff, Search, SwitchCamera } from "lucide-react";
 import {
     Dialog,
     DialogContent,
@@ -12,9 +12,26 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 import { findVoucherAction } from "@/app/(admin)/(dashboard)/poukazy/actions";
 
 const SCAN_INTERVAL_MS = 250;
+
+// The tablet stands on a stand facing the pedikérka, so the front camera
+// by default; the last choice is remembered per device (a phone wants the
+// back one).
+type Facing = "user" | "environment";
+const FACING_STORAGE_KEY = "voucher-scanner-facing";
+
+function loadFacing(): Facing {
+    try {
+        return localStorage.getItem(FACING_STORAGE_KEY) === "environment"
+            ? "environment"
+            : "user";
+    } catch {
+        return "user";
+    }
+}
 
 type Detector = {
     detect: (source: HTMLVideoElement) => Promise<{ rawValue: string }[]>;
@@ -77,6 +94,7 @@ export function VoucherScannerDialog({
 function Scanner({ onFound }: { onFound: (id: string) => void }) {
     const videoRef = useRef<HTMLVideoElement>(null);
     const [cameraError, setCameraError] = useState<string | null>(null);
+    const [facing, setFacing] = useState<Facing>(loadFacing);
     const [lookupError, setLookupError] = useState<string | null>(null);
     const [manualCode, setManualCode] = useState("");
     const [isLooking, startLookup] = useTransition();
@@ -91,7 +109,7 @@ function Scanner({ onFound }: { onFound: (id: string) => void }) {
         setLookupError(null);
         startLookup(async () => {
             const result = await findVoucherAction(value);
-            if (result.ok) onFoundRef.current(result.voucher.id);
+            if (result.ok) onFoundRef.current(result.id);
             else setLookupError(result.error);
         });
     }
@@ -112,7 +130,7 @@ function Scanner({ onFound }: { onFound: (id: string) => void }) {
             }
             try {
                 stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: "environment" },
+                    video: { facingMode: facing },
                     audio: false,
                 });
             } catch {
@@ -147,7 +165,18 @@ function Scanner({ onFound }: { onFound: (id: string) => void }) {
             if (timer) clearTimeout(timer);
             stream?.getTracks().forEach((track) => track.stop());
         };
-    }, []);
+    }, [facing]);
+
+    function switchCamera() {
+        const next: Facing = facing === "user" ? "environment" : "user";
+        setCameraError(null);
+        setFacing(next);
+        try {
+            localStorage.setItem(FACING_STORAGE_KEY, next);
+        } catch {
+            // Private mode - the choice just isn't remembered.
+        }
+    }
 
     return (
         <div className="flex flex-col gap-4">
@@ -162,8 +191,23 @@ function Scanner({ onFound }: { onFound: (id: string) => void }) {
                         ref={videoRef}
                         muted
                         playsInline
-                        className="aspect-square w-full object-cover"
+                        className={cn(
+                            "aspect-square w-full object-cover",
+                            // Mirrored like a selfie, so moving the voucher
+                            // left moves it left on screen too.
+                            facing === "user" && "-scale-x-100"
+                        )}
                     />
+                    <Button
+                        type="button"
+                        size="icon"
+                        variant="secondary"
+                        onClick={switchCamera}
+                        aria-label="Přepnout kameru"
+                        className="absolute top-3 right-3 size-11 rounded-full bg-black/50 text-white hover:bg-black/70"
+                    >
+                        <SwitchCamera className="size-5" />
+                    </Button>
                     <div className="pointer-events-none absolute inset-[15%] rounded-xl border-2 border-white/80" />
                     {isLooking && (
                         <div className="absolute inset-0 flex items-center justify-center bg-black/40">

@@ -87,11 +87,17 @@ describe("findVoucherAction", () => {
             voucher.code!.toLowerCase().replaceAll("-", " ")
         );
 
-        expect(fromUrl).toMatchObject({
-            ok: true,
-            voucher: { id: voucher.id },
-        });
-        expect(typed).toMatchObject({ ok: true, voucher: { id: voucher.id } });
+        // Just the id - the dialog loads the rest from the list.
+        expect(fromUrl).toEqual({ ok: true, id: voucher.id });
+        expect(typed).toEqual({ ok: true, id: voucher.id });
+    });
+
+    it("treats a malformed scanned URL as an unknown code", async () => {
+        expect(
+            await findVoucherAction(
+                "https://www.pedikurakralovice.cz/poukaz/%E0"
+            )
+        ).toEqual({ ok: false, error: expect.any(String) });
     });
 
     it("says so when the code doesn't exist", async () => {
@@ -203,6 +209,23 @@ describe("extendVoucherAction", () => {
 
         expect((await extendVoucherAction(voucher.id, "zitra")).ok).toBe(false);
     });
+
+    it("rejects a date in the past", async () => {
+        const voucher = await paidVoucher();
+
+        expect((await extendVoucherAction(voucher.id, "2020-01-31")).ok).toBe(
+            false
+        );
+    });
+
+    it("does not extend a redeemed voucher", async () => {
+        const voucher = await paidVoucher();
+        await redeemVoucherAction(voucher.id, false);
+
+        expect((await extendVoucherAction(voucher.id, "2029-06-30")).ok).toBe(
+            false
+        );
+    });
 });
 
 describe("refundInPersonVoucherAction", () => {
@@ -224,5 +247,24 @@ describe("sendVoucherEmailAction", () => {
 
         expect(await sendVoucherEmailAction(voucher.id)).toEqual({ ok: true });
         expect(sendVoucherIssuedEmail).toHaveBeenCalled();
+    });
+
+    it("does not send a redeemed voucher", async () => {
+        const voucher = await paidVoucher();
+        await redeemVoucherAction(voucher.id, false);
+
+        expect((await sendVoucherEmailAction(voucher.id)).ok).toBe(false);
+        expect(sendVoucherIssuedEmail).not.toHaveBeenCalled();
+    });
+
+    it("does not send an expired voucher", async () => {
+        const voucher = await paidVoucher();
+        await prisma.giftVoucher.update({
+            where: { id: voucher.id },
+            data: { validUntil: new Date("2020-01-31T00:00:00Z") },
+        });
+
+        expect((await sendVoucherEmailAction(voucher.id)).ok).toBe(false);
+        expect(sendVoucherIssuedEmail).not.toHaveBeenCalled();
     });
 });

@@ -13,6 +13,7 @@ import {
 import { renderVoucherPdf } from "./pdf";
 import { renderPaymentQrPng, voucherPaymentSpayd } from "./payment-qr";
 import { getPaymentAccount } from "./spayd";
+import { UNPAID_ORDER_DAYS } from "./rules";
 
 // Every e-mail here goes out after the state change is already in the DB.
 // A failing or unconfigured Resend is logged and swallowed - it must never
@@ -169,7 +170,7 @@ const CANCELLED_COPY: Record<
 > = {
     UNPAID: {
         subject: "Objednávka dárkového poukazu zrušena",
-        body: "objednávku dárkového poukazu jsem zrušila, protože do 14 dní platba nedorazila. Pokud jste platbu přesto odeslali, ozvěte se mi prosím.",
+        body: `objednávku dárkového poukazu jsem zrušila, protože do ${UNPAID_ORDER_DAYS} dní platba nedorazila. Pokud jste platbu přesto odeslali, ozvěte se mi prosím.`,
     },
     REFUNDED: {
         subject: "Dárkový poukaz zrušen",

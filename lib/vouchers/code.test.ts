@@ -47,6 +47,12 @@ describe("normalizeVoucherCode", () => {
 });
 
 describe("extractVoucherCode", () => {
+    it("returns null for a URL with a malformed escape instead of throwing", () => {
+        expect(
+            extractVoucherCode("https://www.pedikurakralovice.cz/poukaz/%E0")
+        ).toBeNull();
+    });
+
     it("takes the code out of the voucher's QR URL", () => {
         expect(
             extractVoucherCode(

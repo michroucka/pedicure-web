@@ -37,16 +37,17 @@ function done(voucher: GiftVoucher | null): Result {
     return voucher ? { ok: true } : { ok: false, error: STALE };
 }
 
+// Just the id - the dialog shows the voucher from the list.
 export async function findVoucherAction(
     scanned: string
-): Promise<{ ok: true; voucher: GiftVoucher } | { ok: false; error: string }> {
+): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
     await requireAdmin();
     const code = extractVoucherCode(scanned.slice(0, 200));
     const voucher = code ? await findVoucherByCode(code) : null;
     if (!voucher) {
         return { ok: false, error: "Poukaz s tímto kódem neexistuje." };
     }
-    return { ok: true, voucher };
+    return { ok: true, id: voucher.id };
 }
 
 export async function redeemVoucherAction(
@@ -134,7 +135,11 @@ export async function extendVoucherAction(
     if (!dateSchema.safeParse(validUntil).success) {
         return { ok: false, error: "Neplatné datum." };
     }
-    return done(await extendVoucher(id, new Date(`${validUntil}T00:00:00Z`)));
+    const date = new Date(`${validUntil}T00:00:00Z`);
+    if (date < getCzechToday()) {
+        return { ok: false, error: "Datum nemůže být v minulosti." };
+    }
+    return done(await extendVoucher(id, date));
 }
 
 // Only vouchers paid at the shop - she gave the money back in cash.
@@ -161,8 +166,15 @@ export async function sendVoucherEmailAction(
         return { ok: false, error: "Neplatný e-mail." };
     }
 
+    // Only a voucher that can still be used - a redeemed or expired one in
+    // the inbox would look like a gift.
     const voucher = await prisma.giftVoucher.findFirst({
-        where: { id, status: "PAID" },
+        where: {
+            id,
+            status: "PAID",
+            redeemedAt: null,
+            validUntil: { gte: getCzechToday() },
+        },
     });
     if (!voucher) return { ok: false, error: STALE };
     const recipient = email ?? voucher.buyerEmail;

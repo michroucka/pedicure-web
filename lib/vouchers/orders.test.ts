@@ -59,8 +59,23 @@ describe("createVoucherOrder", () => {
 
         expect(voucher.status).toBe("PENDING");
         expect(voucher.code).toBeNull();
-        expect(Math.floor(voucher.variableSymbol / 1000)).toBe(2026);
+        expect(Math.floor(voucher.variableSymbol / 10000)).toBe(2026);
         expect(voucher.orderToken.length).toBeGreaterThanOrEqual(20);
+    });
+
+    it("fails clearly once the year's variable symbols run out", async () => {
+        const last = await prisma.giftVoucher.create({
+            data: {
+                amount: 550,
+                orderToken: crypto.randomUUID(),
+                variableSymbol: 2099 * 10000 + 9999,
+            },
+        });
+        createdIds.push(last.id);
+
+        await expect(order({ today: day("2099-06-01") })).rejects.toThrow(
+            "variabilní symboly"
+        );
     });
 
     it("gives orders placed at the same moment different variable symbols", async () => {
@@ -299,15 +314,21 @@ describe("extendVoucher and findVoucherByCode", () => {
 });
 
 describe("purgeVoucherData", () => {
-    it("deletes unpaid orders 60 days after cancellation", async () => {
+    // Deleting the row would free its variable symbol for the next order,
+    // and a late transfer would then pay for a stranger's voucher.
+    it("erases an unpaid order's buyer 60 days after cancellation but keeps its variable symbol", async () => {
         const voucher = await order();
         await cancelUnpaidOrder(voucher.id, new Date("2026-10-01T10:00:00Z"));
 
         await purgeVoucherData(day("2026-12-14"));
 
-        expect(
-            await prisma.giftVoucher.findUnique({ where: { id: voucher.id } })
-        ).toBeNull();
+        const stored = await prisma.giftVoucher.findUnique({
+            where: { id: voucher.id },
+        });
+        expect(stored?.variableSymbol).toBe(voucher.variableSymbol);
+        expect(stored?.buyerName).toBeNull();
+        expect(stored?.buyerEmail).toBeNull();
+        expect(stored?.buyerDataErasedAt).not.toBeNull();
     });
 
     it("erases the buyer 3 years after redemption but keeps the voucher", async () => {
@@ -365,7 +386,7 @@ describe("importIssuedVoucher", () => {
             paymentMethod: "TRANSFER",
             validUntil: day("2027-08-31"),
         });
-        expect(Math.floor(voucher.variableSymbol / 1000)).toBe(2026);
+        expect(Math.floor(voucher.variableSymbol / 10000)).toBe(2026);
     });
 
     it("refuses a code that is already taken", async () => {

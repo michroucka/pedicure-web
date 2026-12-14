@@ -57,10 +57,17 @@ export function buildSpayd({
 }
 
 // The shop's account - the same NEXT_PUBLIC_BANK_* the admin QR payment uses.
+// Throws when unset: a QR payment to a made-up account would only show up
+// as money that never arrived.
 export function getPaymentAccount(): { iban: string; display: string } {
     const prefix = process.env.NEXT_PUBLIC_BANK_PREFIX ?? "";
     const account = process.env.NEXT_PUBLIC_BANK_ACCOUNT ?? "";
     const bankCode = process.env.NEXT_PUBLIC_BANK_CODE ?? "";
+    if (!account || !bankCode) {
+        throw new Error(
+            "NEXT_PUBLIC_BANK_ACCOUNT a NEXT_PUBLIC_BANK_CODE nejsou nastavené."
+        );
+    }
     return {
         iban: czechAccountToIban(prefix, account, bankCode),
         display: `${prefix ? `${prefix}-` : ""}${account}/${bankCode}`,

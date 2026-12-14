@@ -47,6 +47,9 @@ function order(overrides: Record<string, unknown> = {}) {
 }
 
 beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_BANK_PREFIX", "19");
+    vi.stubEnv("NEXT_PUBLIC_BANK_ACCOUNT", "2000145399");
+    vi.stubEnv("NEXT_PUBLIC_BANK_CODE", "0800");
     email = uniqueEmail();
     voucherFlag.enabled = true;
     vi.mocked(verifyTurnstileToken).mockResolvedValue(true);
@@ -57,6 +60,7 @@ afterEach(async () => {
         where: { buyerEmail: { equals: email, mode: "insensitive" } },
     });
     vi.clearAllMocks();
+    vi.unstubAllEnvs();
 });
 
 describe("submitVoucherOrder", () => {
@@ -101,6 +105,17 @@ describe("submitVoucherOrder", () => {
         expect(
             await prisma.giftVoucher.count({ where: { buyerEmail: email } })
         ).toBe(0);
+    });
+
+    it("refuses orders without a bank account to pay to", async () => {
+        vi.stubEnv("NEXT_PUBLIC_BANK_ACCOUNT", "");
+        vi.spyOn(console, "error").mockImplementation(() => {});
+
+        expect(await order()).toEqual({ error: "disabled" });
+        expect(
+            await prisma.giftVoucher.count({ where: { buyerEmail: email } })
+        ).toBe(0);
+        expect(console.error).toHaveBeenCalled();
     });
 
     it("refuses orders while vouchers are switched off", async () => {
