@@ -50,6 +50,12 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+    // Voucher PDFs (lib/vouchers/pdf.tsx) read fonts and the logo from disk
+    // at runtime - file tracing can't see a path built with path.join, so
+    // the assets are added to every server function explicitly.
+    outputFileTracingIncludes: {
+        "/*": ["./lib/vouchers/assets/**/*"],
+    },
     async headers() {
         return [{ source: "/:path*", headers: SECURITY_HEADERS }];
     },
