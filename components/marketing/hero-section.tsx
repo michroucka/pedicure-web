@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Banknote, MapPin, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BOOKING_ENABLED } from "@/lib/booking-enabled";
-import { SectionWave } from "@/components/marketing/section-wave";
 import { CzechText } from "@/components/czech-text";
 import { stagger } from "@/lib/stagger";
 import { BUSINESS_INFO } from "@/lib/business-info";
@@ -12,7 +11,7 @@ import { BUSINESS_INFO } from "@/lib/business-info";
 export function HeroSection({ fromPrice }: { fromPrice: number | null }) {
     return (
         <CzechText>
-            <section className="relative flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden md:min-h-[min(calc(100svh-5rem),56rem)] md:justify-center">
+            <section className="flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden md:min-h-[min(calc(100svh-5rem),56rem)] md:justify-center">
                 <div className="mx-auto grid w-full max-w-5xl items-center px-4 pb-16 sm:px-6 md:grid-cols-2 md:gap-10 md:pt-8 md:pb-20 max-md:landscape:gap-4">
                     {/* On phones the heading overlaps the faded bottom of the
                         photo, so more of the text fits on the first screen. */}
@@ -91,11 +90,6 @@ export function HeroSection({ fromPrice }: { fromPrice: number | null }) {
                         <div className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-background from-20% via-background/90 via-45% to-transparent md:hidden landscape:hidden" />
                     </div>
                 </div>
-
-                <SectionWave
-                    variant="a"
-                    className="fill-card"
-                />
             </section>
         </CzechText>
     );

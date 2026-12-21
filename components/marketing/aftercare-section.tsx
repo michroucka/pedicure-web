@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { SectionWave } from "@/components/marketing/section-wave";
 import { CzechText } from "@/components/czech-text";
 
 const TIPS = [
@@ -28,7 +27,7 @@ const TIPS = [
 export function AftercareSection() {
     return (
         <CzechText>
-            <section className="relative bg-card">
+            <section className="bg-card">
                 <div className="reveal mx-auto max-w-3xl px-4 py-16 sm:px-6 md:py-20">
                     <h2 className="text-pretty">
                         Jak pečovat o nohy po pedikúře
@@ -69,11 +68,6 @@ export function AftercareSection() {
                         </p>
                     </div>
                 </div>
-
-                <SectionWave
-                    variant="d"
-                    className="fill-background"
-                />
             </section>
         </CzechText>
     );

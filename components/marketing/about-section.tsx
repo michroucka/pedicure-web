@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { SectionWave } from "@/components/marketing/section-wave";
 import { CzechText } from "@/components/czech-text";
 import { SignatureKatka } from "@/components/marketing/signature-katka";
 
@@ -15,7 +14,7 @@ export function AboutSection() {
         <CzechText>
             <section
                 id="o-mne"
-                className="relative scroll-mt-20 bg-card"
+                className="scroll-mt-20 bg-card"
             >
                 <div className="reveal mx-auto max-w-3xl px-4 py-16 sm:px-6 md:py-20">
                     <Image
@@ -66,11 +65,6 @@ export function AboutSection() {
                         ))}
                     </ul>
                 </div>
-
-                <SectionWave
-                    variant="b"
-                    className="fill-background"
-                />
             </section>
         </CzechText>
     );
