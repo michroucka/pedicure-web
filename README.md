@@ -14,9 +14,12 @@ real, currently-live application, not a demo.
 - **Client booking** – solo and group (2-4 people) bookings with no account
   required, magic-link self-service cancel/reschedule, email confirmation,
   SMS reminder on the day.
+- **Gift vouchers** – ordered online, paid by bank transfer (QR payment),
+  delivered as a PDF by email once the payment is confirmed.
 - **Admin panel** (own subdomain) – calendar, availability rules with
-  one-off exceptions, client list, and push notifications on new bookings –
-  built mobile/tablet-first since it runs on a tablet at the shop.
+  one-off exceptions, client list, gift vouchers, and push notifications on
+  new bookings – built mobile/tablet-first since it runs on a tablet at the
+  shop.
 
 ## Screenshots
 
@@ -64,6 +67,10 @@ actually looks like (sample data, tablet width unless noted):
 - **SMS reminders** sent automatically on the day of the appointment through
   a real SMS gateway, with credit-balance monitoring so reminders never
   silently stop going out.
+- **Gift vouchers without a payment gateway.** The bank account owner
+  confirms incoming transfers on a separate page (own role, no access to the
+  rest of the admin), the practitioner redeems vouchers by scanning their QR
+  code in the admin panel.
 - **One-way calendar sync** – bookings show up in Apple Calendar via a
   subscribed ICS feed, no manual copying.
 - **Admin panel on its own subdomain**, built mobile/tablet-first since it
@@ -82,7 +89,7 @@ tests against an isolated branch)
 
 ## Status
 
-Fully built and deployed. Client-facing booking is feature-complete but
-gated behind a single flag (`lib/booking-enabled.ts`) until the
-practitioner's real weekly availability is entered – flipping it restores
-both the `/rezervace` route and every "Book now" CTA at once.
+Fully built, deployed and in use. Online booking has been live since October
+2026, gift vouchers since December 2026. Each can be switched off with a
+single flag (`lib/booking-enabled.ts`, `lib/vouchers-enabled.ts`) that hides
+the ordering pages and every link leading to them.

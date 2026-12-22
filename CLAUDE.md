@@ -50,8 +50,9 @@ portfolio/reálný projekt pro rodinu. Doména je koupená.
   spouští na Node.js runtime (ne Edge), takže tam jde volat plné `auth()`
   s Prisma bez potřeby edge-safe configu
 - **Admin na vlastní subdoméně** (`admin.pedikurakralovice.cz`) – admin routy
-  (`/kalendar`, `/dostupnost`, `/klienti`, `/login`) nemají žádný společný
-  URL prefix, takže dávají smysl jen na téhle subdoméně. `proxy.ts` podle
+  (`/kalendar`, `/dostupnost`, `/klienti`, `/nastaveni`, `/poukazy`,
+  `/platby`, `/login`) nemají žádný společný URL prefix, takže dávají
+  smysl jen na téhle subdoméně. `proxy.ts` podle
   hlavičky `Host` přesměruje admin cesty pryč z hlavní domény na
   `admin.pedikurakralovice.cz`, a na admin subdoméně přesměruje `/` na
   `/kalendar`. Výjimka: `/poukazy` na hlavní doméně vede na
@@ -115,11 +116,14 @@ portfolio/reálný projekt pro rodinu. Doména je koupená.
   v provozovně, duplicitní okno by bylo matoucí. Pushe k rezervaci
   (nová/zrušená/přesunutá) mají v textu datum i čas a URL na týden
   rezervace (`lib/booking-push-format.ts`, `/kalendar?date=`).
-- Spouští se ze dvou míst: (1) `app/rezervace/actions.ts` při nové online
+- Spouští se ze čtyř míst: (1) `app/rezervace/actions.ts` při nové online
   rezervaci, přes Next.js `after()` aby se neprodlužoval redirect klientovi
   čekáním na odeslání pushe; (2) ranní cron
   (`app/api/cron/morning-reminders/route.ts`) – denní souhrn a push k
-  low-credit SMS alertu (viz Business logika níže).
+  low-credit SMS alertu (viz Business logika níže); (3)
+  `app/rezervace/sprava/[token]/actions.ts` při zrušení nebo přesunu
+  klientem přes magic link; (4) `lib/vouchers/notify.ts` při prodeji
+  dárkového poukazu.
 - Pedikérku jednorázově zaškolit (přidání na plochu, povolení notifikací).
 
 ## Datový model
@@ -166,8 +170,9 @@ portfolio/reálný projekt pro rodinu. Doména je koupená.
 - `email` je v DB nepovinné (telefonické/osobní rezervace zadané
   pedikérkou nemusí email řešit) – ale online booking formulář ho
   vyžaduje jako povinný, protože na něm stojí potvrzovací email i magic
-  link (ranní připomínka jde přes SMS na `phone`, ten je povinný vždy,
-  bez ohledu na `source`)
+  link
+- `phone` je v DB taky nepovinný: online formulář ho vyžaduje, v adminu
+  jde rezervace uložit i bez něj – ranní připomínková SMS pak nepřijde
 
 **RecurringAvailability**
 - id, dayOfWeek, startTime, endTime
@@ -272,7 +277,7 @@ portfolio/reálný projekt pro rodinu. Doména je koupená.
   (`lib/send-booking-confirmation-email.ts`, `emails/`), voláno jen pro
   `source: "online"` (telefonické/osobní rezervace se domlouvají přímo)
 - **Připomínková SMS** klientovi ráno v den rezervace (cron) – jde
-  automaticky u každé rezervace bez ohledu na zdroj, žádný opt-in
+  automaticky u každé rezervace s telefonem bez ohledu na zdroj, žádný opt-in
   checkbox. Přes SMSManager.cz (`lib/sms.ts`, `sendSms`), odesílá ranní cron
 - **Zrušení/přesun přes magic link** – max do 24h před termínem, kontrola
   přes `lib/booking-modification-window.ts`
@@ -342,14 +347,16 @@ portfolio/reálný projekt pro rodinu. Doména je koupená.
 ## SEO / dohledatelnost
 
 - **`app/robots.ts`** – host-aware (čte `Host` hlavičku): na hlavní doméně
-  povolí indexaci (kromě `/api/` a `/rezervace/`) a odkáže na sitemapu; na
+  povolí indexaci (kromě `/api/`, `/rezervace/`, `/poukaz/` a
+  `/darkovy-poukaz/objednavka/`) a odkáže na sitemapu; na
   `admin.pedikurakralovice.cz` má `Disallow: /` úplně na všechno.
 - **`app/sitemap.ts`** – homepage, `/cenik`, `/kontakt`,
-  `/ochrana-osobnich-udaju`. Všechny URL musí
+  `/ochrana-osobnich-udaju`, při `VOUCHERS_ENABLED` i `/darkovy-poukaz`
+  a `/obchodni-podminky`. Všechny URL musí
   mířit na `www.` (viz apex→www redirect výše).
 - **LocalBusiness JSON-LD** (`app/(marketing)/layout.tsx`) – adresa,
-  telefon, e-mail, `sameAs` s odkazem na Google Business Profile (Firmy.cz
-  se doplní, až profil potvrdí).
+  telefon, e-mail, `sameAs` s odkazy na Google Business Profile
+  a Firmy.cz.
 - **Google Search Console** – ověřeno jako doménová property (DNS TXT),
   sitemapa nahraná.
 - **Seznam Webmaster Tools** – ověřeno přes `<meta name="seznam-wmt">` v

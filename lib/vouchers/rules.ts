@@ -9,8 +9,8 @@ export const VOUCHER_VALIDITY_MONTHS = 12;
 export const UNPAID_ORDER_DAYS = 14;
 // ...can be restored this long after (a late transfer)...
 export const RESTORE_WINDOW_DAYS = 30;
-// ...and are deleted for good after this long - never a sale, nothing to
-// keep. Longer than the restore window plus the monthly cleanup cron.
+// ...and lose the buyer's name/e-mail/phone after this long. The row stays,
+// so its variable symbol is never reused. Longer than the restore window.
 export const UNPAID_DELETE_DAYS = 60;
 // Buyer's name/e-mail/phone are erased this long after the voucher is
 // redeemed, expired or cancelled (same limitation period as clients).
