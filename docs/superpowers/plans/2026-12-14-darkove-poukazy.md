@@ -1,5 +1,8 @@
 # Elektronické dárkové poukazy – implementační plán
 
+> **Historický dokument.** Zachycuje stav před implementací a dál se
+> neaktualizuje. Kde se liší od kódu, platí kód a `CLAUDE.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Online prodej dárkových poukazů s platbou převodem, potvrzením

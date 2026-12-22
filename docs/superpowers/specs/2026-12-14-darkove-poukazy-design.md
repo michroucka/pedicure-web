@@ -1,5 +1,8 @@
 # Elektronické dárkové poukazy – návrh
 
+> **Historický dokument.** Zachycuje stav před implementací a dál se
+> neaktualizuje. Kde se liší od kódu, platí kód a `CLAUDE.md`.
+
 Stav: návrh, 2026-12-14. Rozhodnutí z brainstormingu (Q1–Q30) jsou odsouhlasená
 Michalem, pokud není u bodu uvedeno „volba stavitele“. Odpovědi na otázky
 z kontroly návrhu (role na `/platby`, kdo ruší poukaz, uchování

@@ -7,7 +7,9 @@ Vzor zásad je v `../web-dokumenty/sablony/web/zasady-ochrany-osobnich-udaju.md`
 
 Rezervace jsou zapnuté od 2026-10-23 (`lib/booking-enabled.ts`).
 
-**Stav 2026-10-22:** body 1, 2, 3, 5, 6, 7 hotové, 4 čeká na ověřovací audit. Zbývají body bez kódu.
+Dárkové poukazy jsou zapnuté od 2026-12-14 (`lib/vouchers-enabled.ts`, PR #80).
+
+**Stav 2026-12-22:** zbývá ověřovací audit cookies (bod 4), Resend (10), prodloužení domény (12), předání záznamů o zpracování (13) a podpis dokumentů.
 Kód z větve `feat/shared-business-info` je v `main` (PR #9).
 
 ## Kód
@@ -71,14 +73,14 @@ Kód z větve `feat/shared-business-info` je v `main` (PR #9).
 
 - [x] **14. Admin účty** (hotovo 2026-10-23): silné heslo a 2FA na Vercelu, Neonu, Resendu, SMSManageru a GitHubu (zavázáno ve zpracovatelské smlouvě, čl. III odst. 3).
 
-- [ ] **15. Dárkové poukazy – před zapnutím `VOUCHERS_ENABLED`**
+- [x] **15. Dárkové poukazy** – zapnuté od 2026-12-14 (`VOUCHERS_ENABLED`)
   - [x] Projít a schválit `/obchodni-podminky` (právní minimum pro prodej na dálku) – schváleno 2026-12-14.
   - [x] Projít a schválit doplněný účel „Prodej dárkových poukazů“ v zásadách ochrany osobních údajů – schváleno 2026-12-14.
   - [x] `EFFECTIVE_DATE` v obchodních podmínkách i zásadách přepsat na datum nasazení (14. 12. 2026).
   - [x] Promítnout poukazy do `web-dokumenty` (zásady, záznamy o činnostech zpracování).
   - [x] Na Vercelu nastavit `VOUCHER_PAYMENT_NOTIFY_EMAIL` (e-mail majitele účtu, necommitovat).
   - [x] Založit účet majitele: `npm run create-admin -- <username> <email> <REPLACE_ME> payments`, předat mu odkaz `https://admin.pedikurakralovice.cz/platby` jako záložku.
-  - [ ] Až kupující zaplatí, naimportovat ručně prodaný poukaz (na produkci, `DATABASE_URL='<REPLACE_ME>'` před příkazem): `npm run import-voucher -- NVC-CAV6-4KQ6 550 2027-08-31 <datum zaplacení YYYY-MM-DD> prevod "<jméno kupujícího>" <e-mail kupujícího>`.
+  - [x] Až kupující zaplatí, naimportovat ručně prodaný poukaz (na produkci, `DATABASE_URL='<REPLACE_ME>'` před příkazem): `npm run import-voucher -- NVC-CAV6-4KQ6 550 2027-08-31 <datum zaplacení YYYY-MM-DD> prevod "<jméno kupujícího>" <e-mail kupujícího>`.
   - [x] Na iPadu v provozovně vyzkoušet skener (povolit kameru) – přední kamera čte spolehlivě.
 
 ## Po dokončení

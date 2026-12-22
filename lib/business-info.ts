@@ -23,8 +23,6 @@ export const BUSINESS_INFO = {
         city: "Kralovice",
     },
     geo: { latitude: 49.9803738889, longitude: 13.4847511111 },
-    // Same firm as the Firmy.cz listing, shown in the mapy.com widget.
-    mapyFirmId: 14057489,
     mapsUrl:
         "https://mapy.com/cs/zakladni?source=firm&id=14057489&x=13.4847511&y=49.9803739&z=17",
     profiles: {

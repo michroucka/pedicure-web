@@ -169,7 +169,7 @@ model GiftVoucher {
   id                  String                  @id @default(cuid())
   // Unguessable id of the order's payment-instructions page.
   orderToken          String                  @unique
-  // year * 1000 + sequence, e.g. 2026001 - what the buyer types into
+  // year * 10000 + sequence, e.g. 20260001 - what the buyer types into
   // their bank and the account owner matches payments by.
   variableSymbol      Int                     @unique
   amount              Int
