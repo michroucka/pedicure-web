@@ -66,6 +66,7 @@ export function InteriorCarousel() {
 
     return (
         <Carousel
+            className="isolate overflow-hidden rounded-4xl"
             setApi={setApi}
             opts={{ loop: true }}
             plugins={plugins}
@@ -75,7 +76,7 @@ export function InteriorCarousel() {
                 {PHOTOS.map((photo) => (
                     <CarouselItem
                         key={photo.src}
-                        className="relative h-72 overflow-hidden rounded-4xl bg-muted pl-0 sm:h-96 md:h-112"
+                        className="relative h-72 bg-muted pl-0 sm:h-96 md:h-112"
                     >
                         <Image
                             src={photo.src}

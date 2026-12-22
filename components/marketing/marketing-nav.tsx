@@ -89,7 +89,7 @@ export function MarketingNav() {
                     : "border-transparent"
             )}
         >
-            <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+            <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6">
                 <Link
                     href="/"
                     className="shrink-0"
@@ -119,8 +119,8 @@ export function MarketingNav() {
                     />
                 </Link>
 
-                <div className="flex items-center gap-2 md:gap-8">
-                    <nav className="hidden items-center gap-8 font-heading text-lg md:flex">
+                <div className="flex items-center gap-2 lg:gap-8">
+                    <nav className="hidden items-center gap-8 font-heading text-lg lg:flex">
                         {NAV_LINKS.map((link) => {
                             const isActive = pathname === link.href;
                             return (
@@ -188,7 +188,7 @@ function MobileMenu({ pathname }: { pathname: string }) {
                 <Button
                     variant="ghost"
                     size="icon-lg"
-                    className="md:hidden"
+                    className="lg:hidden"
                     aria-label="Otevřít menu"
                 >
                     <MenuIcon className="size-6" />

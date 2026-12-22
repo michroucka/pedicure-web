@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import { InteriorCarousel } from "@/components/marketing/interior-carousel";
-import { SectionWave } from "@/components/marketing/section-wave";
 import { CzechText } from "@/components/czech-text";
 
 const REASONS = [
@@ -21,7 +20,7 @@ const REASONS = [
 export function WhyUsSection() {
     return (
         <CzechText>
-            <section className="relative bg-background">
+            <section className="bg-background">
                 <div className="reveal mx-auto grid max-w-5xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:items-center md:py-20">
                     <InteriorCarousel />
 
@@ -55,11 +54,6 @@ export function WhyUsSection() {
                         </div>
                     </div>
                 </div>
-
-                <SectionWave
-                    variant="c"
-                    className="fill-card"
-                />
             </section>
         </CzechText>
     );
