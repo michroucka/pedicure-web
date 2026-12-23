@@ -235,9 +235,14 @@ function MobileMenu({ pathname }: { pathname: string }) {
                         menuButtonRef.current?.focus({ preventScroll: true });
                     }
                 }}
-                // Full screen instead of the sheet's side panel. It only fades
-                // in, so the logo and the button stay where the header has them.
-                className="overflow-y-auto overscroll-contain bg-background pt-[env(safe-area-inset-top)] data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:max-w-none data-[side=right]:data-open:slide-in-from-right-0! data-[side=right]:data-closed:slide-out-to-right-0!"
+                // The overlay still locks page scrolling, but must not dim the
+                // page: the header would flash as a dark strip before the
+                // menu of the same colour covers it.
+                overlayClassName="bg-transparent supports-backdrop-filter:backdrop-blur-none"
+                // Full screen instead of the sheet's side panel. It unfolds
+                // down from the header (.menu-unfold), so the logo and the
+                // button stay where the header has them.
+                className="menu-unfold overflow-y-auto overscroll-contain bg-background pt-[env(safe-area-inset-top)] data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:max-w-none"
             >
                 <SheetTitle className="sr-only">Menu</SheetTitle>
                 <SheetDescription className="sr-only">
@@ -262,7 +267,9 @@ function MobileMenu({ pathname }: { pathname: string }) {
                         </Button>
                     </SheetClose>
                 </div>
-                <div className="flex flex-1 flex-col gap-6 px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:px-6 landscape:flex-row">
+                {/* Clipped: the card slides in from below the bottom edge, which
+                    would briefly give the menu a scrollbar. */}
+                <div className="flex flex-1 flex-col gap-6 overflow-clip px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:px-6 landscape:flex-row">
                     <nav className="flex flex-col landscape:flex-1">
                         {NAV_LINKS.map((link, i) => {
                             const isActive = pathname === link.href;

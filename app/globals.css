@@ -253,11 +253,74 @@ body:has(.storefront) {
 /* Page-load entrance for what's above the fold (hero, Ceník, Kontakt):
    staggered by --i. Pure CSS, so it plays without waiting for JavaScript.
    "backwards", not "both": once done the animation lets go of translate,
-   or it would override hover effects on the same element (Ceník cards). */
-@keyframes enter {
+   or it would override hover effects on the same element.
+   Not named just "enter": tw-animate-css has keyframes of that name, and
+   they win over these. */
+@keyframes page-enter {
     from {
         opacity: 0;
         translate: 0 1.25rem;
+    }
+}
+
+/* Mobile menu: unfolds from under the header and folds back into it. The
+   folded state still covers the header row, whose content crossfades.
+   Opening and closing need differently named keyframes: Radix unmounts the
+   menu at once when the animation name doesn't change on close. */
+@keyframes menu-unfold {
+    from {
+        opacity: 0;
+        clip-path: inset(0 0 var(--menu-folded) 0);
+    }
+    40% {
+        opacity: 1;
+    }
+    to {
+        clip-path: inset(0);
+    }
+}
+
+@keyframes menu-fold {
+    from {
+        clip-path: inset(0);
+    }
+    60% {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+        clip-path: inset(0 0 var(--menu-folded) 0);
+    }
+}
+
+@keyframes menu-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes menu-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+.menu-unfold {
+    --menu-folded: calc(100% - 4.25rem - env(safe-area-inset-top));
+}
+.menu-unfold[data-state="open"] {
+    animation: menu-unfold 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.menu-unfold[data-state="closed"] {
+    animation: menu-fold 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu-unfold[data-state="open"] {
+        animation: menu-fade-in 0.2s ease-out;
+    }
+    .menu-unfold[data-state="closed"] {
+        animation: menu-fade-out 0.2s ease-out forwards;
     }
 }
 
@@ -282,7 +345,7 @@ body:has(.storefront) {
 
 @media (prefers-reduced-motion: no-preference) {
     .enter {
-        animation: enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        animation: page-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
         animation-delay: calc(var(--i, 0) * 0.09s);
     }
 
