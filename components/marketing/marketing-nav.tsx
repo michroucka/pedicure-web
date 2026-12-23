@@ -255,7 +255,7 @@ function MobileMenu({ pathname }: { pathname: string }) {
                                             handleLinkClick(event, link.href)
                                         }
                                         className={cn(
-                                            "enter flex min-h-14 items-center font-heading text-4xl font-medium max-[359px]:min-h-12 md:portrait:min-h-20 md:portrait:text-5xl",
+                                            "enter flex min-h-14 items-center font-heading text-3xl font-medium max-[359px]:min-h-12 md:portrait:min-h-20 md:portrait:text-4xl",
                                             isActive
                                                 ? "text-primary"
                                                 : "text-foreground"
