@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRightIcon, MenuIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -167,26 +167,47 @@ export function MarketingNav() {
     );
 }
 
+// The menu stays open until the new page is ready, so on a slow connection
+// the tapped link has to show that the tap registered.
+function MenuLinkLabel({ children }: { children: string }) {
+    const { pending } = useLinkStatus();
+    return <span className={cn(pending && "animate-pulse")}>{children}</span>;
+}
+
 function MobileMenu({ pathname }: { pathname: string }) {
-    const [isOpen, setIsOpen] = useState(false);
+    // Remembers the page the menu was opened on instead of a plain boolean:
+    // the menu then closes in the same render that brings the new page, and
+    // the old one never flashes in between.
+    const [openedOnPathname, setOpenedOnPathname] = useState<string | null>(
+        null
+    );
+    if (openedOnPathname !== null && openedOnPathname !== pathname) {
+        setOpenedOnPathname(null);
+    }
+    const isOpen = openedOnPathname === pathname;
+    const menuButtonRef = useRef<HTMLButtonElement>(null);
     // The open sheet locks page scrolling, so a section link only records
     // where to go; the scroll happens once the sheet has fully closed.
     const pendingSectionHref = useRef<string | null>(null);
 
     function handleLinkClick(event: MouseEvent, href: string) {
-        if (!findSamePageSection(href, pathname)) return;
-        event.preventDefault();
-        pendingSectionHref.current = href;
-        setIsOpen(false);
+        if (findSamePageSection(href, pathname)) {
+            event.preventDefault();
+            pendingSectionHref.current = href;
+            setOpenedOnPathname(null);
+        } else if (href === pathname) {
+            setOpenedOnPathname(null);
+        }
     }
 
     return (
         <Sheet
             open={isOpen}
-            onOpenChange={setIsOpen}
+            onOpenChange={(open) => setOpenedOnPathname(open ? pathname : null)}
         >
             <SheetTrigger asChild>
                 <Button
+                    ref={menuButtonRef}
                     variant="ghost"
                     size="icon-lg"
                     className="lg:hidden"
@@ -204,11 +225,15 @@ function MobileMenu({ pathname }: { pathname: string }) {
                     const section = href
                         ? findSamePageSection(href, pathname)
                         : null;
-                    if (!href || !section) return;
-                    // Returning focus to the menu button would yank the page
-                    // back to the header.
+                    // The default focus return would yank the page back to
+                    // the header, also after arriving at a section from
+                    // another page.
                     event.preventDefault();
-                    scrollToSection(section, href);
+                    if (href && section) {
+                        scrollToSection(section, href);
+                    } else {
+                        menuButtonRef.current?.focus({ preventScroll: true });
+                    }
                 }}
                 // Full screen instead of the sheet's side panel. It only fades
                 // in, so the logo and the button stay where the header has them.
@@ -242,29 +267,23 @@ function MobileMenu({ pathname }: { pathname: string }) {
                         {NAV_LINKS.map((link, i) => {
                             const isActive = pathname === link.href;
                             return (
-                                <SheetClose
+                                <Link
                                     key={link.href}
-                                    asChild
+                                    href={link.href}
+                                    aria-current={isActive ? "page" : undefined}
+                                    onClick={(event) =>
+                                        handleLinkClick(event, link.href)
+                                    }
+                                    className={cn(
+                                        "enter flex min-h-14 items-center font-heading text-3xl font-medium max-[359px]:min-h-12 md:portrait:min-h-20 md:portrait:text-4xl",
+                                        isActive
+                                            ? "text-primary"
+                                            : "text-foreground"
+                                    )}
+                                    style={stagger(i)}
                                 >
-                                    <Link
-                                        href={link.href}
-                                        aria-current={
-                                            isActive ? "page" : undefined
-                                        }
-                                        onClick={(event) =>
-                                            handleLinkClick(event, link.href)
-                                        }
-                                        className={cn(
-                                            "enter flex min-h-14 items-center font-heading text-3xl font-medium max-[359px]:min-h-12 md:portrait:min-h-20 md:portrait:text-4xl",
-                                            isActive
-                                                ? "text-primary"
-                                                : "text-foreground"
-                                        )}
-                                        style={stagger(i)}
-                                    >
-                                        {link.label}
-                                    </Link>
-                                </SheetClose>
+                                    <MenuLinkLabel>{link.label}</MenuLinkLabel>
+                                </Link>
                             );
                         })}
                     </nav>
@@ -299,15 +318,15 @@ function MobileMenu({ pathname }: { pathname: string }) {
                             </a>
                         </div>
                         {BOOKING_ENABLED && (
-                            <SheetClose asChild>
-                                <Button
-                                    asChild
-                                    size="lg"
-                                    className="relative mt-4 w-full"
-                                >
-                                    <Link href="/rezervace">Objednat se</Link>
-                                </Button>
-                            </SheetClose>
+                            <Button
+                                asChild
+                                size="lg"
+                                className="relative mt-4 w-full"
+                            >
+                                <Link href="/rezervace">
+                                    <MenuLinkLabel>Objednat se</MenuLinkLabel>
+                                </Link>
+                            </Button>
                         )}
                     </div>
                 </div>
