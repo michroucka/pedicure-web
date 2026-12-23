@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { Card, CardContent } from "@/components/ui/card";
 import { BOOKING_ENABLED } from "@/lib/booking-enabled";
 import { VOUCHERS_ENABLED } from "@/lib/vouchers-enabled";
 import { CzechText } from "@/components/czech-text";
@@ -39,50 +38,40 @@ export default async function CenikPage() {
                         individuálním potřebám vašich nohou.
                     </p>
 
-                    <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <ul className="mt-10 divide-y divide-foreground/15 border-y border-foreground/15">
                         {services.map((service, i) => (
-                            <Card
+                            <li
                                 key={service.id}
-                                // Hover lift: the cards are the page's content
-                                // people point at, so they feel tangible. The
-                                // whole card is the "Objednat" link (stretched
-                                // over it), so the focus ring goes on the card.
-                                className="group/service enter relative transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-primary/30 has-focus-visible:ring-2 has-focus-visible:ring-ring"
+                                className="enter grid grid-cols-[1fr_auto] items-center gap-x-4 py-6 max-[359px]:gap-x-2 lg:grid-cols-[16rem_1fr_6rem_auto] lg:gap-x-8 lg:py-7"
                                 style={stagger(2 + i)}
                             >
-                                <CardContent className="flex h-full flex-col">
-                                    <div className="flex items-baseline justify-between gap-4">
-                                        <h2 className="text-lg font-medium">
-                                            {service.name}
-                                        </h2>
-                                        <p className="shrink-0 text-sm text-muted-foreground">
-                                            {service.durationMinutes} minut
-                                        </p>
-                                    </div>
-                                    {service.description && (
-                                        <p className="mt-3 text-sm text-pretty text-muted-foreground">
-                                            {service.description}
-                                        </p>
-                                    )}
-                                    <div className="mt-auto flex items-center justify-between gap-4 pt-4">
-                                        <p className="font-heading text-2xl text-primary">
-                                            {service.price} Kč
-                                        </p>
-                                        {BOOKING_ENABLED && (
-                                            <Link
-                                                href={`/rezervace?services=${service.id}`}
-                                                aria-label={`Objednat – ${service.name}`}
-                                                className="flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors outline-none group-hover/service:text-foreground group-hover/service:underline group-hover/service:underline-offset-4 group-has-focus-visible/service:text-foreground after:absolute after:inset-0"
-                                            >
-                                                Objednat
-                                                <ArrowRight className="size-4 transition-transform group-hover/service:translate-x-0.5" />
-                                            </Link>
-                                        )}
-                                    </div>
-                                </CardContent>
-                            </Card>
+                                <h2 className="text-[1.375rem] leading-tight font-medium max-[359px]:text-xl lg:self-end lg:text-[1.625rem]">
+                                    {service.name}
+                                </h2>
+                                <p className="text-right font-heading text-[1.375rem] leading-tight whitespace-nowrap text-primary lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:text-[1.625rem]">
+                                    {service.price} Kč
+                                </p>
+                                {service.description && (
+                                    <p className="col-span-2 mt-2.5 max-w-xl text-[0.9375rem] leading-relaxed text-pretty text-muted-foreground lg:col-span-1 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
+                                        {service.description}
+                                    </p>
+                                )}
+                                <p className="mt-2 text-sm text-muted-foreground lg:col-start-1 lg:row-start-2 lg:mt-1.5 lg:self-start">
+                                    {service.durationMinutes} minut
+                                </p>
+                                {BOOKING_ENABLED && (
+                                    <Link
+                                        href={`/rezervace?services=${service.id}`}
+                                        aria-label={`Objednat – ${service.name}`}
+                                        className="group/order mt-2 flex min-h-11 items-center gap-1.5 rounded-md text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background lg:col-start-4 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:rounded-full lg:border lg:border-primary/55 lg:px-4.5 lg:transition-colors lg:hover:border-primary lg:hover:bg-primary lg:hover:text-primary-foreground"
+                                    >
+                                        Objednat
+                                        <ArrowRight className="size-3.5 transition-transform group-hover/order:translate-x-0.5" />
+                                    </Link>
+                                )}
+                            </li>
                         ))}
-                    </div>
+                    </ul>
 
                     {VOUCHERS_ENABLED && (
                         <p
@@ -95,7 +84,7 @@ export default async function CenikPage() {
                                 className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-4 hover:text-primary"
                             >
                                 Dárkový poukaz
-                                <ArrowRight className="size-4" />
+                                <ArrowRight className="size-3.5" />
                             </Link>{" "}
                             si můžete objednat online.
                         </p>
