@@ -56,7 +56,10 @@ export function AftercareSection() {
                         ))}
                     </div>
 
-                    <div className="mt-12 border-t border-border pt-8">
+                    <div
+                        className="reveal-item mt-12 border-t border-border pt-8"
+                        style={{ "--i": TIPS.length } as CSSProperties}
+                    >
                         <h3>A kdy přijít znovu?</h3>
                         <p className="mt-3 max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
                             Většině klientů vyhovuje návštěva přibližně jednou
