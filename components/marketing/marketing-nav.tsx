@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRightIcon, MenuIcon, PhoneIcon, XIcon } from "lucide-react";
+import { ArrowUpRightIcon, MenuIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     Sheet,
@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/sheet";
 import { BOOKING_ENABLED } from "@/lib/booking-enabled";
 import { BUSINESS_INFO } from "@/lib/business-info";
+import { stagger } from "@/lib/stagger";
 import { VOUCHERS_ENABLED } from "@/lib/vouchers-enabled";
 import { cn } from "@/lib/utils";
 
@@ -209,74 +210,107 @@ function MobileMenu({ pathname }: { pathname: string }) {
                     event.preventDefault();
                     scrollToSection(section, href);
                 }}
-                className="w-4/5 gap-0 border-border/60 bg-background px-6 pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
+                // Full screen instead of the sheet's side panel. It only fades
+                // in, so the logo and the button stay where the header has them.
+                className="overflow-y-auto overscroll-contain bg-background pt-[env(safe-area-inset-top)] data-[side=right]:w-full data-[side=right]:border-l-0 data-[side=right]:sm:max-w-none data-[side=right]:data-open:slide-in-from-right-0! data-[side=right]:data-closed:slide-out-to-right-0!"
             >
-                {/* Exactly where the menu button sits in the header, so the
-                    icon just turns from ☰ into ✕. */}
-                <SheetClose asChild>
-                    <Button
-                        variant="ghost"
-                        size="icon-lg"
-                        className="absolute top-[calc(env(safe-area-inset-top)+--spacing(3))] right-4 sm:right-6"
-                        aria-label="Zavřít menu"
-                    >
-                        <XIcon className="size-6" />
-                    </Button>
-                </SheetClose>
                 <SheetTitle className="sr-only">Menu</SheetTitle>
                 <SheetDescription className="sr-only">
                     Navigace webu
                 </SheetDescription>
-                <nav className="flex flex-col">
-                    {NAV_LINKS.map((link) => {
-                        const isActive = pathname === link.href;
-                        return (
-                            <SheetClose
-                                key={link.href}
-                                asChild
-                            >
-                                <Link
-                                    href={link.href}
-                                    aria-current={isActive ? "page" : undefined}
-                                    onClick={(event) =>
-                                        handleLinkClick(event, link.href)
-                                    }
-                                    className={cn(
-                                        "flex min-h-12 items-center justify-between border-b border-border/60 font-heading text-xl",
-                                        isActive
-                                            ? "text-primary"
-                                            : "text-foreground"
-                                    )}
-                                >
-                                    {link.label}
-                                    <ChevronRightIcon className="size-5 text-muted-foreground" />
-                                </Link>
-                            </SheetClose>
-                        );
-                    })}
-                </nav>
-                {BOOKING_ENABLED && (
+                <div className="flex shrink-0 items-center justify-between px-4 py-3 sm:px-6">
+                    <Image
+                        src="/logo-banner-light.svg"
+                        alt=""
+                        width={221}
+                        height={60}
+                        className="-my-1 h-10 w-auto sm:h-12 md:h-14"
+                        draggable={false}
+                    />
                     <SheetClose asChild>
                         <Button
-                            asChild
-                            size="lg"
-                            className="mt-8 w-full"
+                            variant="ghost"
+                            size="icon-lg"
+                            aria-label="Zavřít menu"
                         >
-                            <Link href="/rezervace">Objednat se</Link>
+                            <XIcon className="size-6" />
                         </Button>
                     </SheetClose>
-                )}
-                <Button
-                    asChild
-                    size="lg"
-                    variant="outline"
-                    className="mt-3 w-full"
-                >
-                    <a href={`tel:${BUSINESS_INFO.phone}`}>
-                        <PhoneIcon data-icon="inline-start" />
-                        Zavolat {BUSINESS_INFO.phoneDisplay}
-                    </a>
-                </Button>
+                </div>
+                <div className="flex flex-1 flex-col gap-6 px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:px-6 landscape:flex-row">
+                    <nav className="flex flex-col landscape:flex-1">
+                        {NAV_LINKS.map((link, i) => {
+                            const isActive = pathname === link.href;
+                            return (
+                                <SheetClose
+                                    key={link.href}
+                                    asChild
+                                >
+                                    <Link
+                                        href={link.href}
+                                        aria-current={
+                                            isActive ? "page" : undefined
+                                        }
+                                        onClick={(event) =>
+                                            handleLinkClick(event, link.href)
+                                        }
+                                        className={cn(
+                                            "enter flex min-h-14 items-center font-heading text-4xl font-medium max-[359px]:min-h-12 md:portrait:min-h-20 md:portrait:text-5xl",
+                                            isActive
+                                                ? "text-primary"
+                                                : "text-foreground"
+                                        )}
+                                        style={stagger(i)}
+                                    >
+                                        {link.label}
+                                    </Link>
+                                </SheetClose>
+                            );
+                        })}
+                    </nav>
+                    <div
+                        className="enter relative mt-auto flex max-h-80 min-h-48 flex-1 flex-col justify-end overflow-hidden rounded-4xl bg-muted p-4 text-foreground sm:p-5 md:max-h-128 landscape:max-h-none"
+                        style={stagger(NAV_LINKS.length)}
+                    >
+                        <Image
+                            src="/interier-1.jpg"
+                            alt=""
+                            fill
+                            sizes="100vw"
+                            className="object-cover"
+                        />
+                        <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/60 to-black/5 max-[359px]:to-black/60" />
+                        <div className="relative flex flex-wrap items-end justify-between gap-x-1 text-[0.8125rem] sm:text-sm">
+                            <a
+                                href={BUSINESS_INFO.mapsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex min-h-11 items-end gap-0.5 whitespace-nowrap"
+                            >
+                                {BUSINESS_INFO.address.street}
+                                <ArrowUpRightIcon className="mb-0.5 size-3.5 shrink-0 text-primary" />
+                            </a>
+                            <a
+                                href={`tel:${BUSINESS_INFO.phone}`}
+                                className="flex min-h-11 items-end gap-0.5 whitespace-nowrap"
+                            >
+                                {BUSINESS_INFO.phoneDisplay}
+                                <ArrowUpRightIcon className="mb-0.5 size-3.5 shrink-0 text-primary" />
+                            </a>
+                        </div>
+                        {BOOKING_ENABLED && (
+                            <SheetClose asChild>
+                                <Button
+                                    asChild
+                                    size="lg"
+                                    className="relative mt-4 w-full"
+                                >
+                                    <Link href="/rezervace">Objednat se</Link>
+                                </Button>
+                            </SheetClose>
+                        )}
+                    </div>
+                </div>
             </SheetContent>
         </Sheet>
     );
