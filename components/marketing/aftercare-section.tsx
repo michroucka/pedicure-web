@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { CzechText } from "@/components/czech-text";
 
 const TIPS = [
@@ -40,11 +39,10 @@ export function AftercareSection() {
                     </p>
 
                     <div className="mt-10 grid gap-6 sm:grid-cols-2">
-                        {TIPS.map((tip, i) => (
+                        {TIPS.map((tip) => (
                             <div
                                 key={tip.title}
                                 className="reveal-item"
-                                style={{ "--i": i } as CSSProperties}
                             >
                                 <h3 className="text-lg font-medium">
                                     {tip.title}
@@ -56,10 +54,7 @@ export function AftercareSection() {
                         ))}
                     </div>
 
-                    <div
-                        className="reveal-item mt-12 border-t border-border pt-8"
-                        style={{ "--i": TIPS.length } as CSSProperties}
-                    >
+                    <div className="reveal-item mt-12 border-t border-border pt-8">
                         <h3>A kdy přijít znovu?</h3>
                         <p className="mt-3 max-w-prose text-sm leading-relaxed text-pretty text-muted-foreground">
                             Většině klientů vyhovuje návštěva přibližně jednou

@@ -215,18 +215,18 @@ body:has(.storefront) {
     translate: 0 0;
 }
 
-/* Items inside a revealed section follow one after another (--i = index,
-   set inline). */
+/* Items inside a section wait until they scroll into view themselves; those
+   arriving together are staggered (--reveal-order, set by RevealOnScroll). */
 [data-reveal-ready] .reveal .reveal-item {
     opacity: 0;
     translate: 0 1rem;
     transition:
         opacity 0.6s ease-out,
         translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: calc(0.25s + var(--i, 0) * 0.1s);
+    transition-delay: calc(0.1s + var(--reveal-order, 0) * 0.1s);
 }
 
-[data-reveal-ready] .reveal[data-revealed] .reveal-item {
+[data-reveal-ready] .reveal .reveal-item[data-revealed] {
     opacity: 1;
     translate: 0 0;
 }
