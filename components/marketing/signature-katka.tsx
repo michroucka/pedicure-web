@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import {
     SIGNATURE_STROKES,
@@ -30,6 +30,8 @@ const strokeTimings = SIGNATURE_STROKES.reduce<
 // draws itself (stroke-dashoffset, globals.css). Without JavaScript or with
 // reduced motion the masks start fully drawn, so the signature just shows.
 export function SignatureKatka({ className }: { className?: string }) {
+    // The page can hold more than one signature, mask ids must not clash.
+    const maskId = useId();
     return (
         <svg
             viewBox={SIGNATURE_VIEWBOX}
@@ -44,7 +46,7 @@ export function SignatureKatka({ className }: { className?: string }) {
                 {SIGNATURE_STROKES.map((stroke, i) => (
                     <mask
                         key={i}
-                        id={`katka-tah-${i + 1}`}
+                        id={`${maskId}-${i}`}
                         maskUnits="userSpaceOnUse"
                     >
                         <polyline
@@ -71,7 +73,7 @@ export function SignatureKatka({ className }: { className?: string }) {
             {SIGNATURE_STROKES.map((stroke, i) => (
                 <g
                     key={i}
-                    mask={`url(#katka-tah-${i + 1})`}
+                    mask={`url(#${maskId}-${i})`}
                 >
                     {stroke.fills.map((d, j) => (
                         <path
